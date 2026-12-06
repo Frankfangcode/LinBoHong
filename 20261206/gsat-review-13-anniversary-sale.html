@@ -129,6 +129,23 @@ ul.tips li::before{content:"→";position:absolute;left:0;color:var(--red);font-
 .wordcount{font-family:var(--mono);font-size:12px;color:var(--ink-soft);text-align:right;margin:0!important;padding-top:10px;border-top:1px dashed var(--line)}
 footer{text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-soft);padding-top:24px;border-top:1px solid var(--line)}
 
+
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;font-size:14.5px}
+.case b.k{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--paper);background:var(--harbor);padding:1px 7px;border-radius:2px;margin-bottom:6px}
+.case ul{margin:6px 0 0;padding-left:18px}.case li{margin-bottom:3px}
+.case a,.src a{color:var(--harbor);font-weight:700}
+.bank{display:grid;gap:12px}
+.bank .grp{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 18px}
+.bank .grp h4{margin:0 0 8px;font-family:var(--display);font-size:15px;color:var(--red)}
+.bank .grp p{margin:0 0 6px;font-size:15.5px}.bank .grp p:last-child{margin:0}
+.bank .zh{display:block;font-size:13px;color:var(--ink-soft)}
+.plan{counter-reset:pl;display:grid;gap:10px}
+.plan .st{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px 14px 64px;font-size:15px}
+.plan .st::before{counter-increment:pl;content:counter(pl);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 15px/32px var(--mono);text-align:center}
+.plan .min{font-family:var(--mono);font-size:12px;color:var(--harbor);font-weight:700}
+.plan .say{display:block;margin-top:6px;padding:8px 12px;border-left:3px solid var(--duck);background:color-mix(in srgb,var(--duck) 10%,transparent);font-size:14.5px}
+@media (max-width:640px){.cases{grid-template-columns:1fr}}
 @media (max-width:640px){
   .row{grid-template-columns:1fr 60px;gap:8px}
   .meter{grid-column:1/-1;order:3}
@@ -371,6 +388,104 @@ footer{text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-
         <li><strong>翻譯單字：</strong>please（取悅）、against our will（違背意願）、peer pressure（同儕壓力）、stick to our principles（堅持原則）四個片語背起來。</li>
       </ul>
     </div>
+  </section>
+
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>大考中心佳作怎麼寫</h2></div>
+    <p class="note">大考中心從 109 學測這一題挑出 12 篇佳作，點名稱可以看手寫原卷。下面先看它們的共同點，再拆兩篇。</p>
+
+    <div class="card gold">
+      <p><strong>閱卷組挑佳作的標準：</strong>內容符合作答說明、發展合乎邏輯、<strong>有適當的結局</strong>，組織完整、文意連貫。評分時也特別看第二段能不能發揮想像，寫出圖片以外的發展。</p>
+      <p style="margin-top:8px;font-size:14.5px;color:var(--ink-soft)">換句話說：12 篇佳作<strong>全部都是在說故事</strong>，沒有一篇在第二段寫 I firmly believe 或 In conclusion。這就是你這篇內容分只有 2.5 的原因。</p>
+    </div>
+
+    <h3>12 篇佳作的故事類型：選一種就好</h3>
+    <div class="cases">
+      <div class="case"><b class="k">A · 衝突 → 有人化解</b><ul>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426328736764443/%E5%8E%9F%E5%8D%B71.pdf" target="_blank" rel="noopener">佳作一</a>：兩位婦人搶同一件外套，另一家店的店員出面，把其中一位帶去看更好的外套，兩人和好。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426362450066442/%E5%8E%9F%E5%8D%B79.pdf" target="_blank" rel="noopener">佳作九</a>：母女在人潮中走散，重逢後一起幫助昏倒的婦人送醫。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426373273783414/%E5%8E%9F%E5%8D%B712.pdf" target="_blank" rel="noopener">佳作十二</a>：Gary 發現兩個孩子不見了，最後和家人團聚。</li></ul></div>
+      <div class="case"><b class="k">B · 搶購 → 付出代價</b><ul>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K086344558254580513/%E5%8E%9F%E5%8D%B72.pdf" target="_blank" rel="noopener">佳作二</a>：林先生搶到特價靴子，到公車站才發現皮夾不見，回店裡靠店員找回。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426340559491425/%E5%8E%9F%E5%8D%B74.pdf" target="_blank" rel="noopener">佳作四</a>：作者被人潮絆倒、腳扭傷沒搶到，離開時看到流浪動物送養，決定捐款。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426351271118497/%E5%8E%9F%E5%8D%B77.pdf" target="_blank" rel="noopener">佳作七</a>：Sally 擠進百貨公司跌倒好幾次，還弄丟手機，只好打公共電話請爸爸來接。</li></ul></div>
+      <div class="case"><b class="k">C · 買太多 → 後悔反省</b><ul>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426339914512498/%E5%8E%9F%E5%8D%B73.pdf" target="_blank" rel="noopener">佳作三</a>：John 一路刷到沒現金，隔天整理戰利品，發現大多用不到，被媽媽念了一頓。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426340637249470/%E5%8E%9F%E5%8D%B76.pdf" target="_blank" rel="noopener">佳作六</a>：母女第一次去週年慶，場面像戰場，買完決定下次不來了。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426340193360443/%E5%8E%9F%E5%8D%B75.pdf" target="_blank" rel="noopener">佳作五</a>：用百貨公司員工的角度看人潮，感嘆貧富差距。</li></ul></div>
+      <div class="case"><b class="k">D · 事情鬧大 → 社會後果</b><ul>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426351816087425/%E5%8E%9F%E5%8D%B78.pdf" target="_blank" rel="noopener">佳作八</a>：排隊結帳有人插隊，隔天上了新聞，大家開始反思盲目搶購。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426373639814497/%E5%8E%9F%E5%8D%B711.pdf" target="_blank" rel="noopener">佳作十一</a>：商品被搶光、無法補貨，顧客上網給負評，店家最後收掉。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426362094935479/%E5%8E%9F%E5%8D%B710.pdf" target="_blank" rel="noopener">佳作十</a>：喬裝警衛的 FBI 探員制伏帶炸彈的蒙面男子（最誇張，但一樣有開頭、衝突、結局）。</li></ul></div>
+    </div>
+    <p class="note" style="margin-top:12px">你原本寫的「推擠、搶東西、塞車」其實就是 A 和 D 的素材，只差把它寫成一個有主角、有結局的故事。</p>
+
+    <h3>拆解佳作一：跟你這篇最像的一篇</h3>
+    <div class="card accent">
+      <ul class="tips">
+        <li><strong>第一段＝圖片＋衝突開場：</strong>先用一句交代新聞事件，再描述門一推開人潮湧入（the moment the glass doors were pushed open），接著鏡頭拉近到「兩位中年婦人同時抓住同一件外套」。<strong>第一段結尾就已經把衝突埋好。</strong></li>
+        <li><strong>第二段＝發展＋轉折＋結局：</strong>旁人拿手機拍、沒人出手 → 另一家店的店員走過來說了一句話 → 婦人看到更漂亮的外套 → 兩人停手道歉 → 兩人都買到想要的東西。</li>
+        <li><strong>可以學的三件事：</strong>① 給主角具體身分（two middle-aged women），② 用一個「轉折人物」推動劇情（店員），③ 最後一句交代所有人的下場。</li>
+        <li><strong>佳作也有小錯：</strong>原卷裡有一處主詞動詞不一致。代表 13 分以上不需要零錯誤，內容和組織先拿滿才是關鍵。</li>
+      </ul>
+    </div>
+
+    <h3>拆解佳作三、十一：用動作把畫面寫活</h3>
+    <div class="card accent">
+      <ul class="tips">
+        <li><strong>佳作三</strong>用一個主角 John 從頭跟到尾：看到廣告 → 衝去排隊 → 被擠到差點跌倒（was pushed forward and almost fell down）→ 一層一層買 → 隔天整理才發現買了一堆用不到的東西 → 後悔反省。<strong>時間順序非常清楚</strong>：As soon as、Once、Next、The next morning。</li>
+        <li><strong>佳作十一</strong>從店員的角度寫，開頭直接用一句對話把人拉進現場；人潮湧入後，整間店擠到幾乎沒有移動的空間（barely leaving any room for movement）；第二段一步一步寫出後果：賣光 → 顧客圍住服務台 → 網路負評 → 歇業。</li>
+        <li><strong>共同點：</strong>動詞都很具體（rushed、flocked、snatched、squeezed），不是 there are many people。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>看圖說故事萬用句</h2></div>
+    <p class="note">以下是老師依佳作的寫法整理的句型（不是原文照抄），換掉人名和東西就能用在其他看圖敘事題。</p>
+    <div class="bank">
+      <div class="grp"><h4>① 開場：交代時間、地點</h4>
+        <p>On the first day of the anniversary sale, a huge crowd gathered outside the department store long before it opened.<span class="zh">週年慶第一天，百貨公司還沒開門，外面就聚集了一大群人。</span></p>
+        <p>Like thousands of other shoppers, Amy had been waiting in line since early morning.<span class="zh">給主角一個名字：Amy 跟其他幾千人一樣，從一大早就在排隊。</span></p></div>
+      <div class="grp"><h4>② 人潮湧入：用強動詞</h4>
+        <p>The moment the doors opened, the crowd poured into the store.<span class="zh">門一開，人潮就湧進店裡。（The moment ＝ As soon as）</span></p>
+        <p>People pushed and squeezed their way toward the counters, grabbing whatever was on sale.<span class="zh">人們推擠著衝向櫃位，看到特價的就抓。</span></p>
+        <p>Within minutes, the store was so crowded that there was hardly any room to move.<span class="zh">so…that… 句型：幾分鐘內就擠到幾乎動不了。</span></p></div>
+      <div class="grp"><h4>③ 衝突：一個具體事件</h4>
+        <p>Suddenly, two women grabbed the same handbag at the same time, and neither of them would let go.<span class="zh">Suddenly 帶出事件：兩個女人同時抓住同一個包包，誰都不放手。</span></p>
+        <p>In the chaos, Amy was pushed to the ground and twisted her ankle.<span class="zh">一片混亂中，Amy 被推倒，扭傷了腳踝。</span></p></div>
+      <div class="grp"><h4>④ 轉折：有人出現或發現問題</h4>
+        <p>Just then, a salesclerk stepped in and calmly offered to help.<span class="zh">Just then 製造轉折：就在這時，店員走過來冷靜地幫忙。</span></p>
+        <p>It was not until she got home that Amy realized she had lost her wallet.<span class="zh">It was not until…that… 句型：直到回到家，她才發現皮夾不見了。</span></p></div>
+      <div class="grp"><h4>⑤ 結局：一定要有</h4>
+        <p>In the end, the two women apologized to each other and left with what they wanted.<span class="zh">最後兩人互相道歉，各自買到想要的東西。</span></p>
+        <p>Although Amy bought everything on her list, she went home exhausted and regretted joining the crowd.<span class="zh">雖然買齊了，但她累壞了，很後悔去擠。</span></p></div>
+      <div class="grp"><h4>⑥ 一句心得：只放最後一句</h4>
+        <p>From then on, Amy learned that a good bargain is not worth fighting for.<span class="zh">From then on 收尾：從此她學到，便宜不值得用搶的。</span></p>
+        <p>The experience taught her that patience and manners matter more than discounts.<span class="zh">這次經驗讓她明白，耐心和禮貌比折扣重要。</span></p></div>
+    </div>
+    <div class="card warn" style="margin-top:14px">
+      <p><strong>時間詞要換著用：</strong>At first → As soon as／The moment → Then → Suddenly → Just then → After a while → In the end → From then on。佳作的段落都是靠這些字一步一步往前推。</p>
+    </div>
+  </section>
+
+  <section id="s11">
+    <div class="sec-head"><span class="sec-num">11</span><h2>老師怎麼教：下一堂兩小時</h2></div>
+    <div class="card gold"><p><strong>這堂唯一目標：第二段要有主角、有衝突、有結局。</strong>文法先不追，句構錯誤只抓「一句兩個動詞」。</p></div>
+    <div class="plan">
+      <div class="st"><span class="min">10 分鐘 · 對照找差異</span><br>把他的第二段和佳作一的第二段並排，不先講答案，讓他自己說哪裡不一樣。
+        <span class="say">問他：「佳作一的第二段，最後一句在講什麼？你的最後一句在講什麼？」引導到：佳作在交代結局，你在發表評論。</span></div>
+      <div class="st"><span class="min">15 分鐘 · 讀原卷、畫重點</span><br>一起讀佳作三和佳作十一的原卷。三種顏色畫線：時間詞、動作動詞、結局句。
+        <span class="say">讀完問：「如果把 In the end 那句拿掉，這篇還完整嗎？」讓他自己體會結局是必要的。</span></div>
+      <div class="st"><span class="min">10 分鐘 · 選故事類型</span><br>看上面 A–D 四種故事類型，讓他挑一種最想寫的，用中文說一遍故事，30 秒內講完。
+        <span class="say">講不出結局就不准動筆。先用中文想清楚，再翻英文，這是我們一直在練的「先簡化中文」。</span></div>
+      <div class="st"><span class="min">10 分鐘 · 填五格</span><br>用簡報裡的故事公式填中文格子：開場、動作、衝突、結果、一句心得。每格一句，小學生程度的中文。</div>
+      <div class="st"><span class="min">35 分鐘 · 重寫第二段</span><br>只寫第二段，至少 80 字。每一格至少用一句萬用句，但要換成他自己的人物和東西。
+        <span class="say">提醒：用過去式。寫完每句問自己「主詞是誰？動詞是哪一個？」</span></div>
+      <div class="st"><span class="min">20 分鐘 · 只給代碼批改 → 自己訂正</span><br>老師只標錯誤代碼，他自己改。最後對照佳作一，檢查五格有沒有都寫到。</div>
+      <div class="st"><span class="min">10 分鐘 · 回家作業</span><br>換一個故事類型（例如原本選 A 就改寫 B），再寫一次第二段。同一題寫兩種結局，下次遇到看圖題就有兩套劇本可以用。</div>
+    </div>
+    <p class="src" style="font-size:13px;color:var(--ink-soft);margin-top:14px">資料來源：大考中心 109 學測英文作文佳作原卷（<a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426328736764443/%E5%8E%9F%E5%8D%B71.pdf" target="_blank" rel="noopener">佳作一</a>、<a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426339914512498/%E5%8E%9F%E5%8D%B73.pdf" target="_blank" rel="noopener">佳作三</a>、<a href="https://www.ceec.edu.tw/files/file_pool/1/0K084426373639814497/%E5%8E%9F%E5%8D%B711.pdf" target="_blank" rel="noopener">佳作十一</a> 等）；109 學年度學科能力測驗英文考科非選擇題閱卷評分原則。</p>
   </section>
 
   <footer>學測英文作文批改講義 ｜ 依大考中心分項評分指標（內容・組織・文法句構・字彙拼字・體例）</footer>
