@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作文批改｜百貨公司週年慶</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: marking sheet on graph paper — ink masthead, numbered review sections, hover-to-reveal corrections */
+:root{
+  --ink:#12202e;--ink-soft:#4a5866;--paper:#faf9f5;--card:#ffffff;--line:#dfe3e0;
+  --red:#c8342b;--red-wash:#fdeeec;--duck:#f5c518;--harbor:#1b6f7f;--harbor-wash:#e6f1f2;--good:#2f7d4f;--good-wash:#e7f3ec;
+  --mast-bg:#12202e;--mast-fg:#ffffff;--mast-soft:#b9c6d2;--tip-bg:#12202e;--tip-fg:#ffffff;--btn-bg:#ffffff;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --sans:"Noto Sans TC","Bricolage Grotesque",system-ui,sans-serif;
+  --display:"Bricolage Grotesque","Noto Sans TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#e6ebf0;--ink-soft:#a3b0bc;--paper:#11171d;--card:#18212a;--line:#26313b;
+  --red:#ff7b6e;--red-wash:#3a1f1d;--duck:#f5c518;--harbor:#5fc0cf;--harbor-wash:#173037;--good:#6fcf97;--good-wash:#18301f;
+  --mast-bg:#0a0f14;--mast-fg:#ffffff;--mast-soft:#9fb0c0;--tip-bg:#f1f4f7;--tip-fg:#12202e;--btn-bg:#18212a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#e6ebf0;--ink-soft:#a3b0bc;--paper:#11171d;--card:#18212a;--line:#26313b;
+  --red:#ff7b6e;--red-wash:#3a1f1d;--duck:#f5c518;--harbor:#5fc0cf;--harbor-wash:#173037;--good:#6fcf97;--good-wash:#18301f;
+  --mast-bg:#0a0f14;--mast-fg:#ffffff;--mast-soft:#9fb0c0;--tip-bg:#f1f4f7;--tip-fg:#12202e;--btn-bg:#18212a;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:26px 26px;background-position:-1px -1px;line-height:1.75;font-size:16px}
+.wrap{max-width:940px;margin:0 auto;padding:0 16px 90px}
+
+.masthead{background:var(--mast-bg);color:var(--mast-fg);padding:36px 16px 28px;border-bottom:6px solid var(--duck);margin-bottom:30px}
+.mast-inner{max-width:908px;margin:0 auto;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+.mast-inner>div:first-child{min-width:0;flex:1 1 380px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--duck);margin:0 0 10px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.6vw,40px);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+.subtitle{margin:0;color:var(--mast-soft);font-size:15px;max-width:52ch}
+.totalbox{border:2px solid var(--duck);border-radius:4px;padding:14px 22px;text-align:center;min-width:160px;background:rgba(245,197,24,.08)}
+.totalbox .label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--duck)}
+.totalbox .num{font-family:var(--display);font-weight:800;font-size:46px;line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.totalbox .num small{font-size:18px;color:var(--mast-soft);font-weight:600}
+.totalbox .band{font-family:var(--mono);font-size:12px;color:var(--mast-soft)}
+
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 34px;padding:12px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.toolbar p{margin:0;font-size:13.5px;color:var(--ink-soft);flex:1;min-width:200px}
+button{font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;border-radius:3px;border:1.5px solid var(--ink);background:var(--btn-bg);color:var(--ink);padding:8px 16px}
+button:hover{background:var(--ink);color:var(--paper)}
+button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,.err:focus-visible{outline:3px solid var(--harbor);outline-offset:2px}
+
+section{margin:0 0 52px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:22px}
+.sec-num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--red)}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(20px,3vw,26px);margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:17px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin-bottom:14px}
+.card p{margin:0}
+.card.accent{border-left:4px solid var(--harbor)}
+.card.warn{border-left:4px solid var(--red)}
+.card.gold{border-left:4px solid var(--duck)}
+.note{font-size:14px;color:var(--ink-soft);margin:-8px 0 14px}
+
+.rubric{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:130px 1fr 70px;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 16px}
+.row .name{font-weight:700;font-size:15px}
+.row .name span{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-soft);font-weight:400;letter-spacing:.04em}
+.meter{height:12px;background:var(--line);border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--harbor)}
+.meter.low i{background:var(--red)}
+.meter.mid i{background:var(--duck)}
+.row .pt{font-family:var(--mono);font-weight:700;font-size:19px;text-align:right;font-variant-numeric:tabular-nums}
+.row .pt em{font-style:normal;font-size:12px;color:var(--ink-soft)}
+
+.prompt{background:var(--card);border:1px dashed var(--harbor);border-radius:4px;padding:18px 20px}
+.prompt .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;background:var(--harbor-wash);color:var(--harbor);padding:2px 8px;border-radius:2px;margin-bottom:8px}
+.prompt ol{margin:8px 0 0;padding-left:22px}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pic{border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:14px}
+.pic b{font-family:var(--mono);color:var(--red);display:block;font-size:12px}
+
+.script{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px 24px;font-size:16.5px;line-height:2.2}
+.script p{margin:0 0 18px}.script p:last-child{margin:0}
+.para-tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--harbor);display:block;margin-bottom:2px;line-height:1.6}
+.err{position:relative;color:var(--red);background:var(--red-wash);border-bottom:2px wavy var(--red);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red) 50%,transparent);cursor:help;padding:0 1px}
+.err::after{content:attr(data-fix);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--tip-bg);color:var(--tip-fg);font-family:var(--sans);font-size:13px;line-height:1.5;padding:7px 11px;border-radius:3px;width:max-content;max-width:240px;opacity:0;visibility:hidden;transition:opacity .12s;z-index:9;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25);text-decoration:none;white-space:normal}
+.err:hover::after,.err:focus::after{opacity:1;visibility:visible}
+.code{font-family:var(--mono);font-size:10.5px;font-weight:700;vertical-align:super;color:var(--red);margin-left:1px}
+.good{background:var(--good-wash);border-bottom:2px solid var(--good);padding:0 2px}
+
+.fix{border:1px solid var(--line);border-radius:4px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.fix-top{display:flex;gap:12px;padding:12px 16px;align-items:flex-start;flex-wrap:wrap}
+.fix-no{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--paper);background:var(--ink);border-radius:2px;padding:2px 7px;flex-shrink:0;margin-top:3px}
+.orig{font-size:15.5px;color:var(--red);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red) 50%,transparent);flex:1;min-width:0}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 7px;border-radius:2px;border:1px solid var(--red);color:var(--red)}
+.fix.big{border-color:var(--red)}
+.fix.big .fix-top{background:var(--red-wash)}
+.answer{border-top:1px dashed var(--line);padding:12px 16px 13px 55px}
+.answer .arrow{margin-right:6px}
+.newtext{font-size:15.5px;font-weight:700;color:var(--harbor)}
+.why{font-size:14px;color:var(--ink-soft);margin:6px 0 0}
+body.hide-answers .answer{display:none}
+body.hide-answers .err::after{visibility:hidden!important;opacity:0!important}
+body.hide-answers .err{text-decoration:none}
+body.hide-answers .note-hide{display:block}
+.note-hide{display:none}
+
+.para-h{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--harbor);margin:24px 0 10px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.08em;font-weight:400}
+tbody tr:last-child td{border-bottom:none}
+td.from{color:var(--ink-soft);width:36%}
+td.to{font-weight:700;color:var(--harbor)}
+
+ul.tips{margin:0;padding:0;list-style:none}
+ul.tips li{position:relative;padding-left:24px;margin-bottom:10px;font-size:15px}
+ul.tips li:last-child{margin-bottom:0}
+ul.tips li::before{content:"→";position:absolute;left:0;color:var(--red);font-family:var(--mono);font-weight:700}
+
+.model{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--duck);border-radius:4px;padding:22px 24px;font-size:16.5px;line-height:2.05}
+.model p{margin:0 0 20px}
+.wordcount{font-family:var(--mono);font-size:12px;color:var(--ink-soft);text-align:right;margin:0!important;padding-top:10px;border-top:1px dashed var(--line)}
+footer{text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-soft);padding-top:24px;border-top:1px solid var(--line)}
+
+@media (max-width:640px){
+  .row{grid-template-columns:1fr 60px;gap:8px}
+  .meter{grid-column:1/-1;order:3}
+  .answer{padding-left:16px}
+  .pics{grid-template-columns:1fr}
+  .script,.model{padding:18px 16px}
+}
+@media print{body{background:#fff}.toolbar{display:none}.answer{display:block!important}.err::after{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div>
+      <p class="eyebrow">GSAT English · Marking Sheet 13 · 109 學測</p>
+      <h1>百貨公司週年慶<br>批改與檢討</h1>
+      <p class="subtitle">林柏宏・109 學測英文作文＋中譯英。看兩張百貨公司週年慶的新聞照片，想像其中發生的一個事件：第一段描述圖片中的場景與人物，第二段敘述事件接下來的發展與結果。文長至少 120 words。</p>
+    </div>
+    <div class="totalbox">
+      <div class="label">作文預估級分</div>
+      <div class="num">9<small>/20</small></div>
+      <div class="band">落點 8–10 分</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="toolbar">
+    <p><strong>自己訂正：</strong>先按「蓋住修正答案」，看紅字和錯誤代碼自己改，改完再掀開對答案。</p>
+    <button id="toggle" type="button" aria-pressed="false">蓋住修正答案</button>
+    <button type="button" onclick="window.print()">列印講義</button>
+  </div>
+
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>預估級分與總評</h2></div>
+    <div class="rubric">
+      <div class="row"><div class="name">內容<span>CONTENT</span></div><div class="meter mid"><i style="width:50%"></i></div><div class="pt">2.5<em>/5</em></div></div>
+      <div class="row"><div class="name">組織<span>ORGANIZATION</span></div><div class="meter mid"><i style="width:50%"></i></div><div class="pt">2.5<em>/5</em></div></div>
+      <div class="row"><div class="name">文法句構<span>GRAMMAR</span></div><div class="meter low"><i style="width:38%"></i></div><div class="pt">1.5<em>/4</em></div></div>
+      <div class="row"><div class="name">字彙拼字<span>VOCAB &amp; SPELLING</span></div><div class="meter low"><i style="width:38%"></i></div><div class="pt">1.5<em>/4</em></div></div>
+      <div class="row"><div class="name">體例<span>FORMAT</span></div><div class="meter mid"><i style="width:50%"></i></div><div class="pt">1<em>/2</em></div></div>
+    </div>
+    <div class="card warn" style="margin-top:16px">
+      <p><strong>一句話總評：</strong>第一段的圖片描述大致到位，「怕自己的 target 被別人買走」這個細節很生動；但第二段寫成了「我認為會發生什麼＋社會問題＋國民素質」的議論文，題目要的是<strong>一個有發展、有結果的故事</strong>，切題度因此被扣分。另外動詞錯誤很多（will bought、door open、hardly to move、let the product cheaper）。</p>
+    </div>
+    <div class="card accent">
+      <p style="font-size:14.5px;color:var(--ink-soft)"><strong style="color:var(--ink)">上一篇定的目標：</strong>一句一組主詞＋動詞 ✗ 還沒達成：there are different kinds of shops put…、various of people move… will cause… 都是一句兩個動詞。<strong style="color:var(--ink)">退步的地方：</strong>第 1 堂的目標「題目要求全部寫到」這次沒做到，第二段沒有寫出事件的結果。</p>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>題目</h2></div>
+    <div class="prompt">
+      <span class="tag">109 學測原題</span>
+      <p style="margin:0">兩張照片是百貨公司週年慶的新聞照片。請仔細觀察照片，想像其中發生的一個事件或故事，寫一篇英文作文，文長至少 120 個單詞。</p>
+      <ol>
+        <li>第一段<strong>描述圖片中的場景與人物</strong>。</li>
+        <li>第二段<strong>敘述這個事件接下來的發展，以及最後的結果</strong>。</li>
+      </ol>
+      <p style="margin:10px 0 0;font-size:14px;color:var(--red)"><strong>✗ 第二段沒有寫到「結果」：</strong>題目要的是故事（誰、做了什麼、最後怎樣），不是「我認為會怎樣」的預測與評論。I firmly believe、In conclusion、quality of the citizen 都是議論文的寫法。</p>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>原文批改稿</h2></div>
+    <p class="note">滑鼠移到紅字上（手機點一下）就會看到修正；右上角小字是錯誤代碼。</p>
+    <div class="script">
+      <p><span class="para-tag">PARAGRAPH 1 — 描述兩張圖片</span>
+      The two pictures illustrate a common <span class="err" tabindex="0" data-fix="scene in Taiwan during anniversary sales（phenomenon in modern society 太空泛）">phenomenon in modern society</span><span class="code">WW</span>. In the first picture, there are <span class="err" tabindex="0" data-fix="lots of / a lot of people">a lots of people</span><span class="code">ART</span> waiting outside the department store before <span class="err" tabindex="0" data-fix="it opens on the first day of its anniversary sale">the anniversary</span><span class="code">WW</span>. When the <span class="err" tabindex="0" data-fix="doors open">door open</span><span class="code">SV</span>, all the customers <span class="err" tabindex="0" data-fix="rush inside, afraid that their “targets” will be bought by others.">rush in the door, Afraid that their "target" will bought by other.</span><span class="code">FRAG</span><span class="code">T</span> <span class="err" tabindex="0" data-fix="In the second picture">In second pictures</span><span class="code">ART</span>, we can see <span class="err" tabindex="0" data-fix="that different counters are displaying their products">there are different kinds of shops put their thing on the desk</span><span class="code">CH</span>. <span class="err" tabindex="0" data-fix=", and the salespeople are busy answering customers’ questions.">And the shop keepers are answering the questions from the customers.</span><span class="code">P</span></p>
+
+      <p><span class="para-tag">PARAGRAPH 2 — 事件的發展與結果</span>
+      <span class="err" tabindex="0" data-fix="As soon as the doors opened,（故事不用 I firmly believe）">From my perspective, I firmly believe that after the door opened,</span><span class="code">CONT</span> some people <span class="err" tabindex="0" data-fix="ran and pushed others">will run and push others</span><span class="code">T</span> to get <span class="err" tabindex="0" data-fix="what they wanted">their want</span><span class="code">WW</span>. Some of them <span class="err" tabindex="0" data-fix="even fought over items they thought belonged to them">will fight for something they thought belonging to thems</span><span class="code">T</span><span class="code">REF</span>. <span class="err" tabindex="0" data-fix="Meanwhile,（不是相反，不用 On the other hand）">On the other hands,</span><span class="code">LOG</span> <span class="err" tabindex="0" data-fix="the huge crowds heading to the department store caused traffic jams">various of people move to the apartment will cause traffic problems</span><span class="code">CH</span><span class="code">WW</span>. <span class="err" tabindex="0" data-fix="It was hard for everyone to move">Everyone will hardly to move</span><span class="code">CH</span> and <span class="err" tabindex="0" data-fix="the streets were soon covered with litter">some pollution will appear</span><span class="code">WW</span>. <span class="err" tabindex="0" data-fix="（缺少故事的結果：最後大家怎麼了？）In the end, …">In conclusion</span><span class="code">MISS</span>, maybe the anniversary <span class="err" tabindex="0" data-fix="sale may make products cheaper">can let the product cheaper</span><span class="code">CH</span>, but we still need to <span class="err" tabindex="0" data-fix="pay attention to our manners as citizens">notice about the quality of the citizen</span><span class="code">WW</span>.</p>
+    </div>
+    <p style="font-size:14px;color:var(--good);margin-top:12px"><strong>✓ 值得保留：</strong><em>…afraid that their “targets” will be bought by others.</em> 把搶購商品叫做 target、還加上引號，很有畫面感，改好文法就是一句好句。<em>push others to get what they want</em> 也是很具體的動作描寫，故事就該這樣寫。</p>
+  </section>
+
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>詳細錯誤訂正</h2></div>
+    <p class="note-hide card gold" style="font-size:14px">答案目前蓋住中。先對照每一條的錯誤代碼自己改寫，再按上方按鈕掀開。</p>
+
+    <p class="para-h">PARAGRAPH 1</p>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">01</span><span class="orig">there are a lots of people</span><span class="chips"><span class="chip">ART</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">there are lots of people ／ there are a lot of people</span>
+      <p class="why">a lot of 和 lots of 二選一，不能寫 a lots of。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">02</span><span class="orig">waiting outside the department store before the anniversary</span><span class="chips"><span class="chip">WW</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">waiting outside the department store before it opens on the first day of its anniversary sale</span>
+      <p class="why">anniversary 只是「週年紀念日」。中文的「週年慶」是促銷活動，要說 anniversary sale。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">03</span><span class="orig">When the door open</span><span class="chips"><span class="chip">SV</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">When the doors open</span>
+      <p class="why">主詞 the door 是單數，動詞要加 s（opens）。百貨公司的門通常不只一扇，寫 the doors open 更自然。</p></div></div>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">04</span><span class="orig">all the customers rush in the door, Afraid that their "target" will bought by other.</span><span class="chips"><span class="chip">FRAG</span><span class="chip">T</span><span class="chip">PL</span><span class="chip">PREP</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">all the customers rush inside, afraid that their “targets” will be bought by others.</span>
+      <p class="why"><strong>這句錯最多，但想法最好。</strong>① 逗號後面不能大寫 Afraid；afraid that… 是補充說明，要接在同一句裡。② 東西「被買走」是被動語態：will <u>be</u> bought，少了 be。③ 每個人的 target 不只一個、搶的人也不只一個，target 和 other 都要用複數。④ rush in the door 改成 rush inside 或 rush through the doors。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">05</span><span class="orig">In second pictures</span><span class="chips"><span class="chip">ART</span><span class="chip">PL</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">In the second picture</span>
+      <p class="why">序數（first、second）前面要加 the。第二張圖只有一張，picture 用單數。前一句寫 In the first picture 是對的，照抄格式就好。</p></div></div>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">06</span><span class="orig">we can see there are different kinds of shops put their thing on the desk</span><span class="chips"><span class="chip">CH</span><span class="chip">WW</span><span class="chip">PL</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">we can see that different counters are displaying their products</span>
+      <p class="why"><strong>一句兩個動詞：</strong>there are 和 put 疊在一起（上一篇的 there are two things make me 也是同一個錯）。直接讓「櫃位」當主詞就只剩一個動詞。百貨公司裡的店是 counter（櫃位），桌子 desk 是辦公桌。their thing 要複數，用 products 更精準。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">07</span><span class="orig">. And the shop keepers are answering the questions from the customers.</span><span class="chips"><span class="chip">P</span><span class="chip">SP</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">, and the salespeople are busy answering customers’ questions.</span>
+      <p class="why">作文裡不要用 And 開頭一個句子，改成逗號＋and 接在前一句後面。shopkeeper 是一個字；百貨公司櫃位的人通常叫 salespeople（店主才是 shopkeeper）。the questions from the customers 可以縮成 customers’ questions。</p></div></div>
+
+    <p class="para-h">PARAGRAPH 2</p>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">08</span><span class="orig">From my perspective, I firmly believe that after the door opened, some people will run and push others…</span><span class="chips"><span class="chip">CONT</span><span class="chip">T</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">As soon as the doors opened, some people ran and pushed others…</span>
+      <p class="why"><strong>這是切題的問題。</strong>From my perspective、I firmly believe 是議論文的開頭，這題第二段要「說故事」。說故事用過去式：opened → ran → pushed。原句還出現 opened（過去）＋ will run（未來）混在一起，時態要統一。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">09</span><span class="orig">to get their want</span><span class="chips"><span class="chip">WW</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">to get what they wanted</span>
+      <p class="why">want 在這裡是動詞，不能當名詞「想要的東西」用。「他們想要的東西」＝ what they want(ed)。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">10</span><span class="orig">will fight for something they thought belonging to thems</span><span class="chips"><span class="chip">T</span><span class="chip">REF</span><span class="chip">SP</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">even fought over items they thought belonged to them</span>
+      <p class="why">they thought 後面要接一個完整子句（主詞＋動詞），所以是 belonged，不是 belonging。them 已經是複數，不能再加 s。「搶同一個東西」用 fight over 比 fight for 準確。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">11</span><span class="orig">On the other hands,</span><span class="chips"><span class="chip">LOG</span><span class="chip">PL</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">Meanwhile, ／ Outside the store,</span>
+      <p class="why">片語本身是 on the other hand（單數）。更重要的是邏輯：on the other hand 表示「相反地」，但店外塞車和店內推擠是同時發生的兩件壞事，不是相反，要用 Meanwhile（同時）。</p></div></div>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">12</span><span class="orig">various of people move to the apartment will cause traffic problems</span><span class="chips"><span class="chip">CH</span><span class="chip">WW</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">the huge crowds heading to the department store caused traffic jams</span>
+      <p class="why"><strong>又是一句兩個動詞：</strong>move 和 will cause。把 move 改成分詞 heading to…，變成修飾主詞的形容詞，動詞就只剩 caused。various 是形容詞，不能接 of。apartment 是公寓，百貨公司是 department store。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">13</span><span class="orig">Everyone will hardly to move</span><span class="chips"><span class="chip">CH</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">It was hard for everyone to move. ／ Everyone could hardly move.</span>
+      <p class="why">hardly 是副詞「幾乎不」，後面直接接原形動詞，不加 to。或改用 It is hard for 人 to V 的句型。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">14</span><span class="orig">some pollution will appear</span><span class="chips"><span class="chip">WW</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">the streets were soon covered with litter</span>
+      <p class="why">pollution 很模糊，讀者不知道是空氣、噪音還是垃圾。寫出具體畫面：街上滿地垃圾（litter）、很吵（noise）。</p></div></div>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">15</span><span class="orig">In conclusion, maybe the anniversary can let the product cheaper</span><span class="chips"><span class="chip">MISS</span><span class="chip">CH</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">In the end, …（先寫故事的結果）. The scene reminded me that although anniversary sales make products cheaper, …</span>
+      <p class="why">① <strong>漏掉題目要的「結果」</strong>：最後大家怎麼了？買到了嗎？吵架怎麼收場？用 In the end 寫出來。② let 後面要接原形動詞（let me go），不能接形容詞；「使…變便宜」要用 make + 受詞 + 形容詞：make products cheaper。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">16</span><span class="orig">we still need to notice about the quality of the citizen</span><span class="chips"><span class="chip">WW</span><span class="chip">PREP</span><span class="chip">PL</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">we should never forget our manners as citizens</span>
+      <p class="why">notice 是及物動詞，後面不加 about；而且 notice 是「注意到」，「要注意…」是 pay attention to。quality of the citizen 是直翻「國民素質」，英文讀者看不懂，改成 manners（禮貌、規矩）。citizen 泛指要用複數。</p></div></div>
+  </section>
+
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>中譯英批改（109 學測，8 分）</h2></div>
+
+    <div class="card">
+      <p class="trans-q" style="font-family:var(--mono);font-size:12px;color:var(--red);letter-spacing:.1em;margin:0 0 6px">Q1 ｜ 預估 3 / 4</p>
+      <p style="font-weight:700;margin:0 0 10px">我們有時會違背自己的意願去做某些事情，就只為了要取悅朋友。</p>
+      <p style="margin:0"><span class="orig" style="text-decoration:none">Sometimes, we will do something that is not from our heart just to chill friends.</span></p>
+      <div class="answer" style="margin:12px -20px -18px;padding-left:20px">
+        <p style="margin:0"><span class="arrow">➡️</span><span class="newtext">Sometimes, we do something against our will just to please our friends.</span></p>
+        <p class="why"><b>WW</b>　「違背意願」＝ against our will。not from our heart 意思接近，但不是道地說法，閱卷會扣。</p>
+        <p class="why"><b>WW</b>　chill 是「放鬆、冷靜」，意思完全不對。「取悅」＝ please。friends 前面加 our 更完整。</p>
+        <p class="why"><b>小提醒</b>　句構很好：Sometimes 開頭、something that…、just to V 表目的，全部正確。這題只錯在兩個字，單字背熟就是滿分。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <p class="trans-q" style="font-family:var(--mono);font-size:12px;color:var(--red);letter-spacing:.1em;margin:0 0 6px">Q2 ｜ 預估 1.5 / 4</p>
+      <p style="font-weight:700;margin:0 0 10px">其實，在面對同儕壓力的時候，我們應該學習堅持自己的原則。</p>
+      <p style="margin:0"><span class="orig" style="text-decoration:none">Actually, we should learn how to hold our mind when we facing pioneers.</span></p>
+      <div class="answer" style="margin:12px -20px -18px;padding-left:20px">
+        <p style="margin:0"><span class="arrow">➡️</span><span class="newtext">In fact, we should learn to stick to our principles when we face peer pressure.</span></p>
+        <p class="why"><b>WW</b>　「堅持原則」＝ stick to our principles。hold our mind 不是英文的說法。</p>
+        <p class="why"><b>T</b>　when we facing 少了 be 動詞：when we face 或 when facing（主詞相同時可省略 we）。</p>
+        <p class="why"><b>WW / MISS</b>　pioneers 是「先驅、開拓者」，應該是想寫 peers（同儕）。而且漏譯「壓力」：peer pressure 是固定說法，一定要背。</p>
+        <p class="why"><b>提示</b>　先把中文簡化：「朋友逼我們的時候，我們要守住自己的規則。」→ When we face peer pressure, we should stick to our principles.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>高分優化建議</h2></div>
+
+    <h3>切題度：第二段要「說故事」，不是「發表意見」</h3>
+    <div class="card warn">
+      <ul class="tips">
+        <li>先看題目第二段的動詞：<strong>敘述</strong>事件的<strong>發展</strong>與<strong>結果</strong>。所以要有：發生什麼 → 出了什麼狀況 → 最後怎樣。</li>
+        <li>你已經有很好的素材：推擠、搶同一件東西、店外塞車。只要把它們改成過去式，加一個具體衝突（兩個人搶同一個包包，警衛出面），再用 <strong>In the end</strong> 寫結果，就完全切題。</li>
+        <li>心得放在最後一句就好：The scene reminded me that… 這樣既有故事、又有你的看法。</li>
+      </ul>
+    </div>
+
+    <h3>組織邏輯：時態與連接詞要對</h3>
+    <div class="card accent">
+      <ul class="tips">
+        <li><strong>第一段描述圖片用現在式</strong>（people are waiting、customers rush），<strong>第二段說故事用過去式</strong>（ran、pushed、caused）。不要用 will 預測。</li>
+        <li>連接詞照意思選：同時發生用 Meanwhile，最後用 In the end，相反才用 On the other hand。In conclusion 是議論文結尾，故事不用。</li>
+        <li>開頭 The two pictures illustrate a common phenomenon in modern society 是萬用模板，但太空泛。這題直接點出主題：a familiar scene in Taiwan during anniversary sales。模板要配合題目改，不要整句照搬。</li>
+      </ul>
+    </div>
+
+    <h3>把籠統換成具體</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>原本寫法</th><th>進階替換</th></tr></thead>
+        <tbody>
+          <tr><td class="from">all the customers rush in the door</td><td class="to">the crowd pours into the store（人潮湧入）</td></tr>
+          <tr><td class="from">will bought by other</td><td class="to">will be snapped up by others（被搶購一空）</td></tr>
+          <tr><td class="from">shops put their thing on the desk</td><td class="to">counters display their products</td></tr>
+          <tr><td class="from">fight for something</td><td class="to">got into an argument over a handbag</td></tr>
+          <tr><td class="from">traffic problems / some pollution</td><td class="to">traffic jams / the streets were covered with litter</td></tr>
+          <tr><td class="from">the quality of the citizen</td><td class="to">our manners as citizens</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>滿分示範改寫</h2></div>
+    <p class="note">內容都是他原本的：排隊、衝進去、怕 target 被搶、櫃位與店員、推擠、搶東西、塞車、髒亂、便宜但要守規矩。綠底是讓第二段變成「有發展、有結果的故事」的改動。</p>
+    <div class="model">
+      <p>The two pictures show a familiar scene in Taiwan during department store anniversary sales. In the first picture, a long line of people is waiting outside a department store before it opens. The moment the doors open, all the customers rush inside, afraid that the “targets” they have been eyeing will be snapped up by others. In the second picture, different counters are displaying their products, and the salespeople are busy answering customers’ questions.</p>
+      <p>As soon as the doors opened, some shoppers ran and pushed others aside just to get what they wanted. <span class="good">Two women even got into an argument over a handbag that each of them believed was hers, and a security guard had to step in.</span> Meanwhile, the streets outside were jammed with cars and scooters heading to the sale, so it was hard for anyone to move, and the sidewalks were soon covered with litter. <span class="good">In the end, many shoppers went home with bags of bargains, but also with sore feet and bad tempers.</span> The scene reminded me that although anniversary sales make products cheaper, we should never forget our manners as citizens.</p>
+      <p class="wordcount">約 190 words ｜ 第一段現在式描述圖片 ｜ 第二段過去式說故事，有衝突、有結果</p>
+    </div>
+  </section>
+
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>下一篇的目標</h2></div>
+    <div class="card gold">
+      <p style="font-size:17px"><strong>看圖題的第二段：先圈出題目的動詞，再照「發生什麼 → 衝突 → In the end 結果」寫。</strong></p>
+      <p style="margin-top:8px;color:var(--ink-soft);font-size:15px">這篇最大的失分不是文法，是第二段寫成議論文。圖片作文最近很常考，這個流程練熟就能穩拿內容分。</p>
+    </div>
+    <div class="card warn">
+      <ul class="tips">
+        <li><strong>還是要繼續：一句一組主詞＋動詞。</strong>這篇 there are … shops put、various of people move … will cause 又出現了。</li>
+        <li><strong>被動語態少 be：</strong>will bought → will be bought。東西「被」做什麼，一定是 be + p.p.。</li>
+        <li><strong>翻譯單字：</strong>please（取悅）、against our will（違背意願）、peer pressure（同儕壓力）、stick to our principles（堅持原則）四個片語背起來。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>學測英文作文批改講義 ｜ 依大考中心分項評分指標（內容・組織・文法句構・字彙拼字・體例）</footer>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('toggle');
+  btn.addEventListener('click',function(){
+    var on=document.body.classList.toggle('hide-answers');
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'顯示修正答案':'蓋住修正答案';
+  });
+})();
+</script>
+
+</body>
+</html>
