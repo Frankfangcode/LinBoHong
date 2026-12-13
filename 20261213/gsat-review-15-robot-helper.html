@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作文批改｜機器人小幫手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: marking sheet on graph paper — ink masthead, numbered review sections, hover-to-reveal corrections */
+:root{
+  --ink:#12202e;--ink-soft:#4a5866;--paper:#faf9f5;--card:#ffffff;--line:#dfe3e0;
+  --red:#c8342b;--red-wash:#fdeeec;--duck:#f5c518;--harbor:#1b6f7f;--harbor-wash:#e6f1f2;--good:#2f7d4f;--good-wash:#e7f3ec;
+  --mast-bg:#12202e;--mast-fg:#ffffff;--mast-soft:#b9c6d2;--tip-bg:#12202e;--tip-fg:#ffffff;--btn-bg:#ffffff;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --sans:"Noto Sans TC","Bricolage Grotesque",system-ui,sans-serif;
+  --display:"Bricolage Grotesque","Noto Sans TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#e6ebf0;--ink-soft:#a3b0bc;--paper:#11171d;--card:#18212a;--line:#26313b;
+  --red:#ff7b6e;--red-wash:#3a1f1d;--duck:#f5c518;--harbor:#5fc0cf;--harbor-wash:#173037;--good:#6fcf97;--good-wash:#18301f;
+  --mast-bg:#0a0f14;--mast-fg:#ffffff;--mast-soft:#9fb0c0;--tip-bg:#f1f4f7;--tip-fg:#12202e;--btn-bg:#18212a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#e6ebf0;--ink-soft:#a3b0bc;--paper:#11171d;--card:#18212a;--line:#26313b;
+  --red:#ff7b6e;--red-wash:#3a1f1d;--duck:#f5c518;--harbor:#5fc0cf;--harbor-wash:#173037;--good:#6fcf97;--good-wash:#18301f;
+  --mast-bg:#0a0f14;--mast-fg:#ffffff;--mast-soft:#9fb0c0;--tip-bg:#f1f4f7;--tip-fg:#12202e;--btn-bg:#18212a;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:26px 26px;background-position:-1px -1px;line-height:1.75;font-size:16px}
+.wrap{max-width:940px;margin:0 auto;padding:0 16px 90px}
+
+.masthead{background:var(--mast-bg);color:var(--mast-fg);padding:36px 16px 28px;border-bottom:6px solid var(--duck);margin-bottom:30px}
+.mast-inner{max-width:908px;margin:0 auto;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+.mast-inner>div:first-child{min-width:0;flex:1 1 380px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--duck);margin:0 0 10px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.6vw,40px);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+.subtitle{margin:0;color:var(--mast-soft);font-size:15px;max-width:52ch}
+.totalbox{border:2px solid var(--duck);border-radius:4px;padding:14px 22px;text-align:center;min-width:160px;background:rgba(245,197,24,.08)}
+.totalbox .label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--duck)}
+.totalbox .num{font-family:var(--display);font-weight:800;font-size:46px;line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.totalbox .num small{font-size:18px;color:var(--mast-soft);font-weight:600}
+.totalbox .band{font-family:var(--mono);font-size:12px;color:var(--mast-soft)}
+
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 34px;padding:12px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.toolbar p{margin:0;font-size:13.5px;color:var(--ink-soft);flex:1;min-width:200px}
+button{font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;border-radius:3px;border:1.5px solid var(--ink);background:var(--btn-bg);color:var(--ink);padding:8px 16px}
+button:hover{background:var(--ink);color:var(--paper)}
+button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,.err:focus-visible{outline:3px solid var(--harbor);outline-offset:2px}
+
+section{margin:0 0 52px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:22px}
+.sec-num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--red)}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(20px,3vw,26px);margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:17px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin-bottom:14px}
+.card p{margin:0}
+.card.accent{border-left:4px solid var(--harbor)}
+.card.warn{border-left:4px solid var(--red)}
+.card.gold{border-left:4px solid var(--duck)}
+.note{font-size:14px;color:var(--ink-soft);margin:-8px 0 14px}
+
+.rubric{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:130px 1fr 70px;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 16px}
+.row .name{font-weight:700;font-size:15px}
+.row .name span{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-soft);font-weight:400;letter-spacing:.04em}
+.meter{height:12px;background:var(--line);border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--harbor)}
+.meter.low i{background:var(--red)}
+.meter.mid i{background:var(--duck)}
+.row .pt{font-family:var(--mono);font-weight:700;font-size:19px;text-align:right;font-variant-numeric:tabular-nums}
+.row .pt em{font-style:normal;font-size:12px;color:var(--ink-soft)}
+
+.prompt{background:var(--card);border:1px dashed var(--harbor);border-radius:4px;padding:18px 20px}
+.prompt .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;background:var(--harbor-wash);color:var(--harbor);padding:2px 8px;border-radius:2px;margin-bottom:8px}
+.prompt ol{margin:8px 0 0;padding-left:22px}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pic{border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:14px}
+.pic b{font-family:var(--mono);color:var(--red);display:block;font-size:12px}
+
+.script{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px 24px;font-size:16.5px;line-height:2.2}
+.script p{margin:0 0 18px}.script p:last-child{margin:0}
+.para-tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--harbor);display:block;margin-bottom:2px;line-height:1.6}
+.err{position:relative;color:var(--red);background:var(--red-wash);border-bottom:2px wavy var(--red);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red) 50%,transparent);cursor:help;padding:0 1px}
+.err::after{content:attr(data-fix);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--tip-bg);color:var(--tip-fg);font-family:var(--sans);font-size:13px;line-height:1.5;padding:7px 11px;border-radius:3px;width:max-content;max-width:240px;opacity:0;visibility:hidden;transition:opacity .12s;z-index:9;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25);text-decoration:none;white-space:normal}
+.err:hover::after,.err:focus::after{opacity:1;visibility:visible}
+.code{font-family:var(--mono);font-size:10.5px;font-weight:700;vertical-align:super;color:var(--red);margin-left:1px}
+.good{background:var(--good-wash);border-bottom:2px solid var(--good);padding:0 2px}
+
+.fix{border:1px solid var(--line);border-radius:4px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.fix-top{display:flex;gap:12px;padding:12px 16px;align-items:flex-start;flex-wrap:wrap}
+.fix-no{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--paper);background:var(--ink);border-radius:2px;padding:2px 7px;flex-shrink:0;margin-top:3px}
+.orig{font-size:15.5px;color:var(--red);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red) 50%,transparent);flex:1;min-width:0}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 7px;border-radius:2px;border:1px solid var(--red);color:var(--red)}
+.fix.big{border-color:var(--red)}
+.fix.big .fix-top{background:var(--red-wash)}
+.answer{border-top:1px dashed var(--line);padding:12px 16px 13px 55px}
+.answer .arrow{margin-right:6px}
+.newtext{font-size:15.5px;font-weight:700;color:var(--harbor)}
+.why{font-size:14px;color:var(--ink-soft);margin:6px 0 0}
+body.hide-answers .answer{display:none}
+body.hide-answers .err::after{visibility:hidden!important;opacity:0!important}
+body.hide-answers .err{text-decoration:none}
+body.hide-answers .note-hide{display:block}
+.note-hide{display:none}
+
+.para-h{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--harbor);margin:24px 0 10px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.08em;font-weight:400}
+tbody tr:last-child td{border-bottom:none}
+td.from{color:var(--ink-soft);width:36%}
+td.to{font-weight:700;color:var(--harbor)}
+
+ul.tips{margin:0;padding:0;list-style:none}
+ul.tips li{position:relative;padding-left:24px;margin-bottom:10px;font-size:15px}
+ul.tips li:last-child{margin-bottom:0}
+ul.tips li::before{content:"→";position:absolute;left:0;color:var(--red);font-family:var(--mono);font-weight:700}
+
+.model{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--duck);border-radius:4px;padding:22px 24px;font-size:16.5px;line-height:2.05}
+.model p{margin:0 0 20px}
+.wordcount{font-family:var(--mono);font-size:12px;color:var(--ink-soft);text-align:right;margin:0!important;padding-top:10px;border-top:1px dashed var(--line)}
+footer{text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-soft);padding-top:24px;border-top:1px solid var(--line)}
+
+
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;font-size:14.5px}
+.case b.k{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--paper);background:var(--harbor);padding:1px 7px;border-radius:2px;margin-bottom:6px}
+.case ul{margin:6px 0 0;padding-left:18px}.case li{margin-bottom:3px}
+.case a,.src a{color:var(--harbor);font-weight:700}
+.bank{display:grid;gap:12px}
+.bank .grp{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 18px}
+.bank .grp h4{margin:0 0 8px;font-family:var(--display);font-size:15px;color:var(--red)}
+.bank .grp p{margin:0 0 6px;font-size:15.5px}.bank .grp p:last-child{margin:0}
+.bank .zh{display:block;font-size:13px;color:var(--ink-soft)}
+.plan{counter-reset:pl;display:grid;gap:10px}
+.plan .st{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px 14px 64px;font-size:15px}
+.plan .st::before{counter-increment:pl;content:counter(pl);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 15px/32px var(--mono);text-align:center}
+.plan .min{font-family:var(--mono);font-size:12px;color:var(--harbor);font-weight:700}
+.plan .say{display:block;margin-top:6px;padding:8px 12px;border-left:3px solid var(--duck);background:color-mix(in srgb,var(--duck) 10%,transparent);font-size:14.5px}
+@media (max-width:640px){.cases{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .row{grid-template-columns:1fr 60px;gap:8px}
+  .meter{grid-column:1/-1;order:3}
+  .answer{padding-left:16px}
+  .pics{grid-template-columns:1fr}
+  .script,.model{padding:18px 16px}
+}
+@media print{body{background:#fff}.toolbar{display:none}.answer{display:block!important}.err::after{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div>
+      <p class="eyebrow">GSAT English · Marking Sheet 15 · 113 學測</p>
+      <h1>機器人小幫手<br>批改與檢討</h1>
+      <p class="subtitle">林柏宏・113 學測英文作文＋中譯英。三張圖選一個青少年常遇到的問題，假設有一位機器人小幫手：第一段說明想解決哪個問題、為什麼；第二段說明機器人的特質或能力，以及你們如何一起解決。文長至少 120 words。</p>
+    </div>
+    <div class="totalbox">
+      <div class="label">作文預估級分</div>
+      <div class="num">13<small>/20</small></div>
+      <div class="band">落點 12–14 分</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="toolbar">
+    <p><strong>自己訂正：</strong>先按「蓋住修正答案」，看紅字和錯誤代碼自己改，改完再掀開對答案。</p>
+    <button id="toggle" type="button" aria-pressed="false">蓋住修正答案</button>
+    <button type="button" onclick="window.print()">列印講義</button>
+  </div>
+
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>預估級分與總評</h2></div>
+    <div class="rubric">
+      <div class="row"><div class="name">內容<span>CONTENT</span></div><div class="meter mid"><i style="width:60%"></i></div><div class="pt">3<em>/5</em></div></div>
+      <div class="row"><div class="name">組織<span>ORGANIZATION</span></div><div class="meter mid"><i style="width:60%"></i></div><div class="pt">3<em>/5</em></div></div>
+      <div class="row"><div class="name">文法句構<span>GRAMMAR</span></div><div class="meter"><i style="width:75%"></i></div><div class="pt">3<em>/4</em></div></div>
+      <div class="row"><div class="name">字彙拼字<span>VOCAB &amp; SPELLING</span></div><div class="meter mid"><i style="width:50%"></i></div><div class="pt">2<em>/4</em></div></div>
+      <div class="row"><div class="name">體例<span>FORMAT</span></div><div class="meter"><i style="width:100%"></i></div><div class="pt">2<em>/2</em></div></div>
+    </div>
+    <div class="card warn" style="margin-top:16px">
+      <p><strong>一句話總評：</strong>題目要求的三件事（選哪個問題＋原因、機器人特質、怎麼合作）<strong>全部都有寫到</strong>，句子也乾淨很多；但內容太籠統，都在講 many teenagers、kind and smart，<strong>沒有一個「你自己」的具體例子</strong>，所以內容分卡在 3 分。</p>
+    </div>
+    <div class="card accent">
+      <p style="font-size:14.5px;color:var(--ink-soft)"><strong style="color:var(--ink)">進步的地方：</strong>「一句一組主詞＋動詞」這篇幾乎做到了，全篇只剩 they may afraid of 少了 be；也沒有寫成議論文，兩段都照題目的要求走。字數約 145，分段正確。<strong style="color:var(--ink)">要補的：</strong>細節。閱卷組說這題要「針對寫作任務、提供細節支持」，這篇缺的就是細節。</p>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>題目</h2></div>
+    <div class="prompt">
+      <span class="tag">113 學測原題（引導式寫作）</span>
+      <p style="margin:0">青少年在生活中常會遇到各種問題。題目給三張圖，各代表一個問題（例如第一次失戀、太在意別人的看法），三選一。假設你有一位機器人小幫手（robot helper），寫一篇至少 120 個單詞的英文作文，文分兩段：</p>
+      <ol>
+        <li>第一段說明你<strong>最希望機器人幫你解決哪一個問題</strong>，並<strong>解釋原因</strong>。</li>
+        <li>第二段說明這個機器人小幫手<strong>需要具備什麼特質或能力</strong>，以及<strong>你們可以如何一起解決</strong>這個問題。</li>
+      </ol>
+      <p style="margin:10px 0 0;font-size:14px;color:var(--good)"><strong>✓ 切題：</strong>他選的是第二張圖「太在意別人的看法」，也是當年最多考生選的一題。兩段的任務都有完成。</p>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--red)"><strong>✗ 原因寫得太薄：</strong>第一段的「原因」只有「很多青少年擔心別人怎麼看他們」，這是在描述問題，還沒說出「為什麼這對我很重要」。</p>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>原文批改稿</h2></div>
+    <p class="note">滑鼠移到紅字上（手機點一下）就會看到修正；右上角小字是錯誤代碼。</p>
+    <div class="script">
+      <p><span class="para-tag">PARAGRAPH 1 — 選哪個問題＋原因</span>
+      Nowadays, teenagers face many problems in their daily lives. If I had a robot helper, I would <span class="err" tabindex="0" data-fix="ask it to help me solve（是機器人幫你解決，不是你選擇去解決）">choose to solve</span><span class="code">WW</span> the problem of caring too much about what others think. Many teenagers worry about how other people see them. For example, they <span class="err" tabindex="0" data-fix="may be afraid of">may afraid of</span><span class="code">MISS</span> making mistakes or saying something wrong. This problem makes them feel nervous and <span class="err" tabindex="0" data-fix="lose（失去）；loose 是「鬆的」">loose</span><span class="code">SP</span> confidence. <span class="err" tabindex="0" data-fix="I am one of them. I hope I can…（先說自己也是，再講希望）">I hope I can</span><span class="code">LOG</span> become a person who is brave enough to be myself.</p>
+
+      <p><span class="para-tag">PARAGRAPH 2 — 機器人的特質＋怎麼合作</span>
+      I hope my robot helper <span class="err" tabindex="0" data-fix="will be">is</span><span class="code">T</span> <span class="err" tabindex="0" data-fix="kind, smart, and patient（smart 後面沒有例子支撐）">kind, smart, and patient</span><span class="code">CONT</span>. First, it can listen to my problems and give me useful <span class="err" tabindex="0" data-fix="advice（名詞）；advise 是動詞">advise</span><span class="code">SP</span> when I feel nervous. <span class="err" tabindex="0" data-fix="Second,（前面用 First，後面要接 Second）">Also,</span><span class="code">LOG</span> it can remind me that <span class="good">I don't need to make everyone happy</span>. As for me, I will share my feelings with the robot and <span class="err" tabindex="0" data-fix="put its advice into practice">try its advice</span><span class="code">WW</span> in my daily life. By working together, I believe I can become more confident and enjoy my life.</p>
+    </div>
+    <p style="font-size:14px;color:var(--good);margin-top:12px"><strong>✓ 值得保留：</strong><em>It can remind me that I don't need to make everyone happy.</em> 這句直接打中「太在意別人」的核心，是全篇最好的一句。<em>As for me, I will…</em> 和 <em>By working together, …</em> 也很清楚地交代了「分工」和「合作」，題目要求的結構都到位。</p>
+  </section>
+
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>詳細錯誤訂正</h2></div>
+    <p class="note-hide card gold" style="font-size:14px">答案目前蓋住中。先對照每一條的錯誤代碼自己改寫，再按上方按鈕掀開。</p>
+
+    <p class="para-h">PARAGRAPH 1</p>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">01</span><span class="orig">I would choose to solve the problem of caring too much about what others think</span><span class="chips"><span class="chip">WW</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">I would ask it to help me solve one problem: caring too much about what others think</span>
+      <p class="why">題目的設定是「機器人幫你解決」。choose to solve 的主詞是 I，讀起來像你自己去解決，機器人反而不見了。冒號後面直接放問題名稱，句子也比較短。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">02</span><span class="orig">they may afraid of making mistakes</span><span class="chips"><span class="chip">MISS</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">they may be afraid of making mistakes</span>
+      <p class="why">afraid 是形容詞，不是動詞。助動詞 may 後面要接原形動詞，所以要補 be：may be afraid of。這是全篇唯一「缺動詞」的句子，也就是我們一直在練的「一句一組主詞＋動詞」。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">03</span><span class="orig">feel nervous and loose confidence</span><span class="chips"><span class="chip">SP</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">feel nervous and lose their confidence</span>
+      <p class="why">lose（失去，讀 /luːz/）和 loose（鬆的，讀 /luːs/）是常考的拼字陷阱。lose confidence 是固定搭配。</p></div></div>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">04</span><span class="orig">Many teenagers worry… This problem makes them… I hope I can become a person who is brave enough to be myself.</span><span class="chips"><span class="chip">LOG</span><span class="chip">CONT</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">Like many teenagers, I often worry about how other people see me. … I hope I can become a person who is brave enough to be myself.</span>
+      <p class="why"><strong>主角突然換人：</strong>前面三句都在講 they（別的青少年），最後一句突然變成 I，中間沒有交代「我也是這樣」。題目問的是「<u>你</u>最想解決的問題」，所以從頭就用 I 來寫，再補一個你自己的例子（在哪裡、什麼時候、怕什麼），原因就會具體很多。</p></div></div>
+
+    <p class="para-h">PARAGRAPH 2</p>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">05</span><span class="orig">I hope my robot helper is kind, smart, and patient.</span><span class="chips"><span class="chip">T</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">I hope my robot helper will be kind, smart, and patient. ／ My robot helper would need to be kind, smart, and patient.</span>
+      <p class="why">機器人現在還不存在，是假設的情況。第一段已經用 If I had…, I would…，第二段接著用 would 或 will be 比較一致。</p></div></div>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">06</span><span class="orig">kind, smart, and patient</span><span class="chips"><span class="chip">CONT</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">kind and patient → listen without judging me；smart → practice a class presentation with me</span>
+      <p class="why"><strong>這篇最大的扣分點：</strong>列了三個特質，但後面只寫到 listen 和 remind，smart 完全沒有例子。閱卷老師看到形容詞會找「證據」。每個特質都要配一個「它會做什麼事」，寫不出例子的特質就不要列。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">07</span><span class="orig">give me useful advise</span><span class="chips"><span class="chip">SP</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">give me useful advice</span>
+      <p class="why">advice（名詞，建議，不可數）／advise（動詞，給建議）。give 後面要名詞，所以是 advice。同一篇後面 try its advice 拼對了，代表是一時寫錯，寫完要回頭檢查。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">08</span><span class="orig">First, it can listen… Also, it can remind me…</span><span class="chips"><span class="chip">LOG</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">First, … Second, … ／ First, … Most importantly, …</span>
+      <p class="why">開頭用了 First，後面就要有 Second 或 Finally 呼應，讀者才知道你在列第幾點。Also 不是錯，但會讓 First 變成孤單的一個。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">09</span><span class="orig">try its advice in my daily life</span><span class="chips"><span class="chip">WW</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">put its advice into practice in my daily life ／ follow its advice</span>
+      <p class="why">try its advice 聽得懂，但不是自然的搭配。「實踐建議」＝ put advice into practice；「聽從建議」＝ follow / take advice。</p></div></div>
+  </section>
+
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>中譯英批改（113 學測，8 分）</h2></div>
+    <p class="note">大考中心評分原則：每個錯誤扣 0.5 分，相同的錯誤只扣一次。</p>
+
+    <div class="card">
+      <p style="font-family:var(--mono);font-size:12px;color:var(--red);letter-spacing:.1em;margin:0 0 6px">Q1 ｜ 預估 2.5 / 4</p>
+      <p style="font-weight:700;margin:0 0 10px">每逢選舉季節，總會看到政治人物造訪各地著名廟宇。</p>
+      <p style="margin:0"><span class="orig" style="text-decoration:none">During the election season, politicians will be seen to visit local famous temple.</span></p>
+      <div class="answer" style="margin:12px -20px -18px;padding-left:20px">
+        <p style="margin:0"><span class="arrow">➡️</span><span class="newtext">Every election season, politicians can always be seen visiting famous temples in different places.</span></p>
+        <p class="why"><b>T</b>　「每逢…總會」是每次都會發生的事（習慣），不是預測未來，will 要改成 can always 或 are often。</p>
+        <p class="why"><b>PL / ART</b>　temple 是可數名詞，單數前面一定要有冠詞；這裡是「各地的」很多座廟，要用複數 temples。</p>
+        <p class="why"><b>WW</b>　「各地」＝ in different places / areas，local 只表示「當地」，意思少了一半。如果要用 local，形容詞順序是 famous local temples（意見→性質），不是 local famous。</p>
+        <p class="why"><b>小提醒</b>　be seen to visit 文法上可以，但 be seen visiting（看到正在造訪）更自然。politicians、election、season 都拼對了，這題的關鍵字都有掌握。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <p style="font-family:var(--mono);font-size:12px;color:var(--red);letter-spacing:.1em;margin:0 0 6px">Q2 ｜ 預估 3.5 / 4</p>
+      <p style="font-weight:700;margin:0 0 10px">除了祈求好的選舉結果，他們也希望展現對在地文化與習俗的尊重。</p>
+      <p style="margin:0"><span class="orig" style="text-decoration:none">Besides praying for good election results, they also hope to show respect to local culture and respect.</span></p>
+      <div class="answer" style="margin:12px -20px -18px;padding-left:20px">
+        <p style="margin:0"><span class="arrow">➡️</span><span class="newtext">Besides praying for good election results, they also hope to show respect for local culture and customs.</span></p>
+        <p class="why"><b>WW</b>　「習俗」＝ customs。句尾又寫了一次 respect，應該是寫到這裡忘了單字。customs（習俗）是這題的評分標的字，一定要背。</p>
+        <p class="why"><b>小提醒</b>　Besides + V-ing、pray for、election results、show respect 全部正確，句構很漂亮。show respect to 大考中心可以接受，show respect for 更常見。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>高分優化建議</h2></div>
+
+    <h3>切題度：從「大家」寫到「我」</h3>
+    <div class="card warn">
+      <ul class="tips">
+        <li>題目問的是<strong>你</strong>最想解決的問題，原因也要是<strong>你的</strong>原因。Many teenagers worry… 可以當開場，但接下來要馬上拉回自己：Like many teenagers, I…</li>
+        <li>補一個具體場景，就能從 3 分拉到 4 分：<strong>在哪裡</strong>（上課、社團、IG）、<strong>發生什麼</strong>（明明知道答案卻不敢舉手）、<strong>結果怎樣</strong>（越來越沒自信）。</li>
+        <li>佳作七就是這樣寫的：它具體寫出「在意別人怎麼看我的穿著和言行」，畫面一出來，內容分自然就高。</li>
+      </ul>
+    </div>
+
+    <h3>組織邏輯：特質和做法要一對一</h3>
+    <div class="card accent">
+      <ul class="tips">
+        <li>第二段照「<strong>特質 → 它會做什麼 → 我會做什麼</strong>」寫。kind and patient → 聽我說話不批評我；smart → 陪我練習上台報告。</li>
+        <li>First 之後接 Second、Most importantly，讓閱卷老師一眼看出你列了幾點。</li>
+        <li>合作的部分要有一個<strong>具體行動</strong>：「我每天至少舉手一次」比 try its advice in my daily life 有說服力很多。</li>
+      </ul>
+    </div>
+
+    <h3>把籠統換成具體</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>原本寫法</th><th>進階替換</th></tr></thead>
+        <tbody>
+          <tr><td class="from">teenagers face many problems</td><td class="to">teenagers face all kinds of challenges</td></tr>
+          <tr><td class="from">worry about how other people see them</td><td class="to">constantly worry about how others judge them</td></tr>
+          <tr><td class="from">feel nervous and lose confidence</td><td class="to">this fear slowly eats away at my confidence（一點一點侵蝕自信）</td></tr>
+          <tr><td class="from">listen to my problems</td><td class="to">listen to my worries without judging me</td></tr>
+          <tr><td class="from">try its advice</td><td class="to">put its advice into practice</td></tr>
+          <tr><td class="from">become more confident</td><td class="to">grow more confident / step out of my comfort zone</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>滿分示範改寫</h2></div>
+    <p class="note">想法都是他原本的：太在意別人、怕犯錯說錯話、緊張沒自信、想勇敢做自己、kind / smart / patient、傾聽、提醒不用讓每個人開心、分享感受、照建議做。綠底是補上的具體細節。</p>
+    <div class="model">
+      <p>Nowadays, teenagers face all kinds of problems in their daily lives. If I had a robot helper, I would ask it to help me solve one problem in particular: caring too much about what others think. Like many teenagers, I constantly worry about how other people see me. <span class="good">In class, for example, I often keep silent even when I know the answer,</span> because I am afraid of making a mistake or saying something wrong in front of everyone. This fear makes me nervous and slowly eats away at my confidence. What I really want is to become someone who is brave enough to be myself.</p>
+      <p>To help me, my robot helper would need to be kind, smart, and patient. First, being kind and patient, it would listen to my worries <span class="good">without judging me</span> and calm me down whenever I felt nervous. Second, being smart, it could help me prepare for situations that scare me, <span class="good">such as practicing a class presentation with me again and again.</span> Most importantly, it would keep reminding me that I don't need to make everyone happy. As for my part, I would share my true feelings with the robot and put its advice into practice, <span class="good">like raising my hand at least once a day.</span> By working together, I believe I can grow more confident and truly enjoy my life.</p>
+      <p class="wordcount">約 223 words ｜ 第一段：問題＋我的例子＋原因 ｜ 第二段：每個特質都配一個做法，最後交代我的行動</p>
+    </div>
+  </section>
+
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>下一篇的目標</h2></div>
+    <div class="card gold">
+      <p style="font-size:17px"><strong>每一個說法後面，都要接一個「我自己的例子」。</strong></p>
+      <p style="margin-top:8px;color:var(--ink-soft);font-size:15px">文法這篇已經穩了很多，接下來拉分要靠內容。寫完每一句問自己：「For example 呢？」寫得出例子的才留下來。</p>
+    </div>
+    <div class="card warn">
+      <ul class="tips">
+        <li><strong>拼字三組背起來：</strong>lose / loose、advice / advise、custom（習俗）／ customs。</li>
+        <li><strong>形容詞不是動詞：</strong>may afraid → may be afraid。看到 afraid、able、sure、ready，前面要有 be。</li>
+        <li><strong>翻譯的「總是／每逢」用現在式：</strong>是習慣，不是預測，不要用 will。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>大考中心佳作怎麼寫</h2></div>
+    <p class="note">大考中心從 113 學測這一題挑出 10 篇佳作，點名稱可以看手寫原卷。他選的「太在意別人的看法」就有 6 篇佳作，直接拿來對照。</p>
+
+    <div class="card gold">
+      <p><strong>閱卷組的高分標準：</strong>可以盡情發揮創意，只要<strong>針對寫作任務、提供細節支持</strong>，組織分明連貫，句構和用字適切，就能拿高分。</p>
+      <p style="margin-top:8px;font-size:14.5px;color:var(--ink-soft)">換句話說，結構他已經做到了，差的就是「細節支持」。下面六篇同題佳作，每一篇的機器人都有一個<strong>很具體的做法</strong>，不只是 kind 和 smart。</p>
+    </div>
+
+    <h3>同題佳作：機器人「具體做什麼」</h3>
+    <div class="cases">
+      <div class="case"><b class="k">A · 給語言和習慣上的支持</b><ul>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342376665338022/%E5%8E%9F%E5%8D%B71.pdf" target="_blank" rel="noopener">佳作一</a>：怕被孤立、沒安全感 → 機器人說正面的話鼓勵，還陪作者寫感恩日記。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342905296993562/%E5%8E%9F%E5%8D%B74.pdf" target="_blank" rel="noopener">佳作四</a>：怕不能做真實的自己 → 機器人提醒要理性，別為還沒發生的事擔心。</li></ul></div>
+      <div class="case"><b class="k">B · 陪你練習、建立信心</b><ul>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342906830862580/%E5%8E%9F%E5%8D%B75.pdf" target="_blank" rel="noopener">佳作五</a>：寫自己高中三年的經歷 → 機器人引導表達想法、和人溝通。</li>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342907019610534/%E5%8E%9F%E5%8D%B77.pdf" target="_blank" rel="noopener">佳作七</a>：在意別人怎麼看自己的穿著和言行 → 機器人<strong>模擬不同情境</strong>讓作者練習做自己。</li></ul></div>
+      <div class="case"><b class="k">C · 幫你自己做決定</b><ul>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342906475741517/%E5%8E%9F%E5%8D%B76.pdf" target="_blank" rel="noopener">佳作六</a>：容易被別人影響、不敢自己決定 → 機器人要有好的溝通能力。</li></ul></div>
+      <div class="case"><b class="k">D · 社群媒體上的壓力</b><ul>
+        <li><a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342908722347516/%E5%8E%9F%E5%8D%B710.pdf" target="_blank" rel="noopener">佳作十</a>：完美主義、怕在社群上被檢視 → 機器人聆聽，給感性也給理性的回饋。</li></ul></div>
+    </div>
+    <p style="font-size:14px;color:var(--ink-soft);margin-top:12px">其他四篇選的是別的問題：第一次失戀（<a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342904018146517/%E5%8E%9F%E5%8D%B72.pdf" target="_blank" rel="noopener" style="color:var(--harbor);font-weight:700">佳作二</a>、<a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342907553599562/%E5%8E%9F%E5%8D%B78.pdf" target="_blank" rel="noopener" style="color:var(--harbor);font-weight:700">八</a>、<a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342908197468589/%E5%8E%9F%E5%8D%B79.pdf" target="_blank" rel="noopener" style="color:var(--harbor);font-weight:700">九</a>）和情緒起伏（<a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342905652014535/%E5%8E%9F%E5%8D%B73.pdf" target="_blank" rel="noopener" style="color:var(--harbor);font-weight:700">佳作三</a>）。</p>
+
+    <div class="card accent" style="margin-top:14px">
+      <p><strong>和柏宏這篇最像的是佳作七。</strong>同樣是「怕別人怎麼看我」，但佳作七把「看什麼」寫清楚（穿著、說話），機器人也有一個具體招式（模擬情境讓你練習）。把柏宏的 smart 換成「陪我練習上台報告」，就是同一個寫法。</p>
+    </div>
+  </section>
+
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>「問題＋解法」題萬用句</h2></div>
+    <p class="note">這類「選一個問題 → 說原因 → 提出解法」的引導式寫作很常考。每句都要換成自己的內容，不要整句照搬。</p>
+    <div class="bank">
+      <div class="grp"><h4>① 點出選擇</h4>
+        <p>Of all the problems teenagers face, the one I most want my robot helper to solve is ___.<span class="zh">在青少年面對的所有問題中，我最想讓機器人幫我解決的是…</span></p>
+        <p>If I had a robot helper, I would ask it to help me deal with ___.<span class="zh">如果我有機器人小幫手，我會請它幫我處理…</span></p></div>
+      <div class="grp"><h4>② 從大家拉到自己</h4>
+        <p>Like many of my classmates, I ___.<span class="zh">跟很多同學一樣，我…</span></p>
+        <p>This problem matters to me because ___.<span class="zh">這個問題對我很重要，因為…</span></p></div>
+      <div class="grp"><h4>③ 給一個自己的例子</h4>
+        <p>Whenever ___, I ___.<span class="zh">每當…，我就…（Whenever the teacher asks a question, I lower my head.）</span></p>
+        <p>Last semester, for instance, I ___.<span class="zh">例如上學期，我…</span></p></div>
+      <div class="grp"><h4>④ 特質＋做法（一對一）</h4>
+        <p>Being patient, it would ___.<span class="zh">因為有耐心，它會…</span></p>
+        <p>With its ability to ___, it could ___.<span class="zh">憑著…的能力，它可以…</span></p></div>
+      <div class="grp"><h4>⑤ 分工合作</h4>
+        <p>As for my part, I would ___.<span class="zh">至於我這邊，我會…</span></p>
+        <p>While the robot ___, I would ___.<span class="zh">機器人負責…，我負責…</span></p></div>
+      <div class="grp"><h4>⑥ 結尾</h4>
+        <p>With its help, I believe I could ___.<span class="zh">有了它的幫忙，我相信我能…</span></p></div>
+    </div>
+    <div class="card warn" style="margin-top:14px">
+      <p style="font-size:14.5px"><strong>什麼時候不要用：</strong>④ 的 Being + 形容詞 只能接在主詞是「機器人」的句子前面；如果後面主詞變成 I，就會變成「我很有耐心」，意思錯掉。</p>
+    </div>
+  </section>
+
+  <section id="s11">
+    <div class="sec-head"><span class="sec-num">11</span><h2>老師怎麼教：下一堂兩小時</h2></div>
+    <p class="note">這堂只有一個目標：<strong>每個說法都配一個自己的例子</strong>。文法錯誤只標代碼，不展開講。</p>
+    <div class="plan">
+      <div class="st"><span class="min">15 分鐘 · 只給代碼 → 自己訂正</span><br>先蓋住答案，讓他照代碼改 01–09。大部分是單字（lose、advice），應該很快。改完掀開對答案。</div>
+      <div class="st"><span class="min">15 分鐘 · 讀佳作七</span><br>打開佳作七原卷，讓他找出「機器人具體做了什麼」，用螢光筆畫起來。再對照自己的 kind, smart, patient。
+        <span class="say">問他：「你的機器人 smart，那它到底做了什麼聰明的事？」講不出來，就是要補的地方。</span></div>
+      <div class="st"><span class="min">20 分鐘 · 用中文講例子</span><br>問他三個問題，每題用一句小學生程度的中文回答：① 你什麼時候最在意別人？② 那時候你做了什麼／不敢做什麼？③ 機器人可以陪你做什麼練習？</div>
+      <div class="st"><span class="min">35 分鐘 · 重寫整篇</span><br>同一篇重寫，第一段改成用 I 寫並加入例子，第二段每個特質配一個做法。至少用兩句萬用句。
+        <span class="say">提醒：寫完每一句問自己「For example 呢？」</span></div>
+      <div class="st"><span class="min">20 分鐘 · 翻譯單字小考</span><br>口頭考：選舉、政治人物、廟宇、各地、習俗、展現尊重、祈求。再請他把兩題翻譯重寫一次。</div>
+      <div class="st"><span class="min">15 分鐘 · 回家作業</span><br>換選另一張圖（第一次失戀或情緒起伏），用同一個「特質 → 做法 → 我的行動」結構寫第二段。</div>
+    </div>
+    <p class="src" style="font-size:13px;color:var(--ink-soft);margin-top:14px">資料來源：大考中心 113 學測英文作文佳作原卷（<a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342376665338022/%E5%8E%9F%E5%8D%B71.pdf" target="_blank" rel="noopener">佳作一</a>、<a href="https://www.ceec.edu.tw/files/file_pool/1/0O089342907019610534/%E5%8E%9F%E5%8D%B77.pdf" target="_blank" rel="noopener">佳作七</a> 等）；113 學年度學科能力測驗英文考科非選擇題閱卷評分原則。</p>
+  </section>
+
+  <footer>學測英文作文批改講義 ｜ 依大考中心分項評分指標（內容・組織・文法句構・字彙拼字・體例）</footer>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('toggle');
+  btn.addEventListener('click',function(){
+    var on=document.body.classList.toggle('hide-answers');
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'顯示修正答案':'蓋住修正答案';
+  });
+})();
+</script>
+
+</body>
+</html>
