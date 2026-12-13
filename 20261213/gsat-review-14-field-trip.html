@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作文批改｜校外教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: marking sheet on graph paper — ink masthead, numbered review sections, hover-to-reveal corrections */
+:root{
+  --ink:#12202e;--ink-soft:#4a5866;--paper:#faf9f5;--card:#ffffff;--line:#dfe3e0;
+  --red:#c8342b;--red-wash:#fdeeec;--duck:#f5c518;--harbor:#1b6f7f;--harbor-wash:#e6f1f2;--good:#2f7d4f;--good-wash:#e7f3ec;
+  --mast-bg:#12202e;--mast-fg:#ffffff;--mast-soft:#b9c6d2;--tip-bg:#12202e;--tip-fg:#ffffff;--btn-bg:#ffffff;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --sans:"Noto Sans TC","Bricolage Grotesque",system-ui,sans-serif;
+  --display:"Bricolage Grotesque","Noto Sans TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#e6ebf0;--ink-soft:#a3b0bc;--paper:#11171d;--card:#18212a;--line:#26313b;
+  --red:#ff7b6e;--red-wash:#3a1f1d;--duck:#f5c518;--harbor:#5fc0cf;--harbor-wash:#173037;--good:#6fcf97;--good-wash:#18301f;
+  --mast-bg:#0a0f14;--mast-fg:#ffffff;--mast-soft:#9fb0c0;--tip-bg:#f1f4f7;--tip-fg:#12202e;--btn-bg:#18212a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#e6ebf0;--ink-soft:#a3b0bc;--paper:#11171d;--card:#18212a;--line:#26313b;
+  --red:#ff7b6e;--red-wash:#3a1f1d;--duck:#f5c518;--harbor:#5fc0cf;--harbor-wash:#173037;--good:#6fcf97;--good-wash:#18301f;
+  --mast-bg:#0a0f14;--mast-fg:#ffffff;--mast-soft:#9fb0c0;--tip-bg:#f1f4f7;--tip-fg:#12202e;--btn-bg:#18212a;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:26px 26px;background-position:-1px -1px;line-height:1.75;font-size:16px}
+.wrap{max-width:940px;margin:0 auto;padding:0 16px 90px}
+
+.masthead{background:var(--mast-bg);color:var(--mast-fg);padding:36px 16px 28px;border-bottom:6px solid var(--duck);margin-bottom:30px}
+.mast-inner{max-width:908px;margin:0 auto;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+.mast-inner>div:first-child{min-width:0;flex:1 1 380px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--duck);margin:0 0 10px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.6vw,40px);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+.subtitle{margin:0;color:var(--mast-soft);font-size:15px;max-width:52ch}
+.totalbox{border:2px solid var(--duck);border-radius:4px;padding:14px 22px;text-align:center;min-width:160px;background:rgba(245,197,24,.08)}
+.totalbox .label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--duck)}
+.totalbox .num{font-family:var(--display);font-weight:800;font-size:46px;line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.totalbox .num small{font-size:18px;color:var(--mast-soft);font-weight:600}
+.totalbox .band{font-family:var(--mono);font-size:12px;color:var(--mast-soft)}
+
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 34px;padding:12px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.toolbar p{margin:0;font-size:13.5px;color:var(--ink-soft);flex:1;min-width:200px}
+button{font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;border-radius:3px;border:1.5px solid var(--ink);background:var(--btn-bg);color:var(--ink);padding:8px 16px}
+button:hover{background:var(--ink);color:var(--paper)}
+button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,.err:focus-visible{outline:3px solid var(--harbor);outline-offset:2px}
+
+section{margin:0 0 52px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:22px}
+.sec-num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--red)}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(20px,3vw,26px);margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:17px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin-bottom:14px}
+.card p{margin:0}
+.card.accent{border-left:4px solid var(--harbor)}
+.card.warn{border-left:4px solid var(--red)}
+.card.gold{border-left:4px solid var(--duck)}
+.note{font-size:14px;color:var(--ink-soft);margin:-8px 0 14px}
+
+.rubric{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:130px 1fr 70px;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 16px}
+.row .name{font-weight:700;font-size:15px}
+.row .name span{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-soft);font-weight:400;letter-spacing:.04em}
+.meter{height:12px;background:var(--line);border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--harbor)}
+.meter.low i{background:var(--red)}
+.meter.mid i{background:var(--duck)}
+.row .pt{font-family:var(--mono);font-weight:700;font-size:19px;text-align:right;font-variant-numeric:tabular-nums}
+.row .pt em{font-style:normal;font-size:12px;color:var(--ink-soft)}
+
+.prompt{background:var(--card);border:1px dashed var(--harbor);border-radius:4px;padding:18px 20px}
+.prompt .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;background:var(--harbor-wash);color:var(--harbor);padding:2px 8px;border-radius:2px;margin-bottom:8px}
+.prompt ol{margin:8px 0 0;padding-left:22px}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pic{border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:14px}
+.pic b{font-family:var(--mono);color:var(--red);display:block;font-size:12px}
+
+.script{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px 24px;font-size:16.5px;line-height:2.2}
+.script p{margin:0 0 18px}.script p:last-child{margin:0}
+.para-tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--harbor);display:block;margin-bottom:2px;line-height:1.6}
+.err{position:relative;color:var(--red);background:var(--red-wash);border-bottom:2px wavy var(--red);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red) 50%,transparent);cursor:help;padding:0 1px}
+.err::after{content:attr(data-fix);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--tip-bg);color:var(--tip-fg);font-family:var(--sans);font-size:13px;line-height:1.5;padding:7px 11px;border-radius:3px;width:max-content;max-width:240px;opacity:0;visibility:hidden;transition:opacity .12s;z-index:9;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25);text-decoration:none;white-space:normal}
+.err:hover::after,.err:focus::after{opacity:1;visibility:visible}
+.code{font-family:var(--mono);font-size:10.5px;font-weight:700;vertical-align:super;color:var(--red);margin-left:1px}
+.good{background:var(--good-wash);border-bottom:2px solid var(--good);padding:0 2px}
+
+.fix{border:1px solid var(--line);border-radius:4px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.fix-top{display:flex;gap:12px;padding:12px 16px;align-items:flex-start;flex-wrap:wrap}
+.fix-no{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--paper);background:var(--ink);border-radius:2px;padding:2px 7px;flex-shrink:0;margin-top:3px}
+.orig{font-size:15.5px;color:var(--red);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red) 50%,transparent);flex:1;min-width:0}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 7px;border-radius:2px;border:1px solid var(--red);color:var(--red)}
+.fix.big{border-color:var(--red)}
+.fix.big .fix-top{background:var(--red-wash)}
+.answer{border-top:1px dashed var(--line);padding:12px 16px 13px 55px}
+.answer .arrow{margin-right:6px}
+.newtext{font-size:15.5px;font-weight:700;color:var(--harbor)}
+.why{font-size:14px;color:var(--ink-soft);margin:6px 0 0}
+body.hide-answers .answer{display:none}
+body.hide-answers .err::after{visibility:hidden!important;opacity:0!important}
+body.hide-answers .err{text-decoration:none}
+body.hide-answers .note-hide{display:block}
+.note-hide{display:none}
+
+.para-h{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--harbor);margin:24px 0 10px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.08em;font-weight:400}
+tbody tr:last-child td{border-bottom:none}
+td.from{color:var(--ink-soft);width:36%}
+td.to{font-weight:700;color:var(--harbor)}
+
+ul.tips{margin:0;padding:0;list-style:none}
+ul.tips li{position:relative;padding-left:24px;margin-bottom:10px;font-size:15px}
+ul.tips li:last-child{margin-bottom:0}
+ul.tips li::before{content:"→";position:absolute;left:0;color:var(--red);font-family:var(--mono);font-weight:700}
+
+.model{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--duck);border-radius:4px;padding:22px 24px;font-size:16.5px;line-height:2.05}
+.model p{margin:0 0 20px}
+.wordcount{font-family:var(--mono);font-size:12px;color:var(--ink-soft);text-align:right;margin:0!important;padding-top:10px;border-top:1px dashed var(--line)}
+footer{text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-soft);padding-top:24px;border-top:1px solid var(--line)}
+
+
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;font-size:14.5px}
+.case b.k{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--paper);background:var(--harbor);padding:1px 7px;border-radius:2px;margin-bottom:6px}
+.case ul{margin:6px 0 0;padding-left:18px}.case li{margin-bottom:3px}
+.case a,.src a{color:var(--harbor);font-weight:700}
+.bank{display:grid;gap:12px}
+.bank .grp{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 18px}
+.bank .grp h4{margin:0 0 8px;font-family:var(--display);font-size:15px;color:var(--red)}
+.bank .grp p{margin:0 0 6px;font-size:15.5px}.bank .grp p:last-child{margin:0}
+.bank .zh{display:block;font-size:13px;color:var(--ink-soft)}
+.plan{counter-reset:pl;display:grid;gap:10px}
+.plan .st{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px 14px 64px;font-size:15px}
+.plan .st::before{counter-increment:pl;content:counter(pl);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 15px/32px var(--mono);text-align:center}
+.plan .min{font-family:var(--mono);font-size:12px;color:var(--harbor);font-weight:700}
+.plan .say{display:block;margin-top:6px;padding:8px 12px;border-left:3px solid var(--duck);background:color-mix(in srgb,var(--duck) 10%,transparent);font-size:14.5px}
+@media (max-width:640px){.cases{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .row{grid-template-columns:1fr 60px;gap:8px}
+  .meter{grid-column:1/-1;order:3}
+  .answer{padding-left:16px}
+  .pics{grid-template-columns:1fr}
+  .script,.model{padding:18px 16px}
+}
+@media print{body{background:#fff}.toolbar{display:none}.answer{display:block!important}.err::after{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div>
+      <p class="eyebrow">GSAT English · Marking Sheet 14 · 全模 114-E4</p>
+      <h1>校外教學：美術館 vs. 遊樂園<br>批改與檢討</h1>
+      <p class="subtitle">林柏宏・全模 114-E4 英文作文＋中譯英。各高中舉辦校外教學，地點選擇多元：第一段根據圖片描述兩種不同校外教學地點的情景，第二段說明你對校外教學的看法及經驗。文長至少 120 words。</p>
+    </div>
+    <div class="totalbox">
+      <div class="label">作文預估級分</div>
+      <div class="num">11<small>/20</small></div>
+      <div class="band">落點 10–12 分</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="toolbar">
+    <p><strong>自己訂正：</strong>先按「蓋住修正答案」，看紅字和錯誤代碼自己改，改完再掀開對答案。</p>
+    <button id="toggle" type="button" aria-pressed="false">蓋住修正答案</button>
+    <button type="button" onclick="window.print()">列印講義</button>
+  </div>
+
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>預估級分與總評</h2></div>
+    <div class="rubric">
+      <div class="row"><div class="name">內容<span>CONTENT</span></div><div class="meter mid"><i style="width:60%"></i></div><div class="pt">3<em>/5</em></div></div>
+      <div class="row"><div class="name">組織<span>ORGANIZATION</span></div><div class="meter mid"><i style="width:60%"></i></div><div class="pt">3<em>/5</em></div></div>
+      <div class="row"><div class="name">文法句構<span>GRAMMAR</span></div><div class="meter mid"><i style="width:50%"></i></div><div class="pt">2<em>/4</em></div></div>
+      <div class="row"><div class="name">字彙拼字<span>VOCAB &amp; SPELLING</span></div><div class="meter mid"><i style="width:50%"></i></div><div class="pt">2<em>/4</em></div></div>
+      <div class="row"><div class="name">體例<span>FORMAT</span></div><div class="meter mid"><i style="width:75%"></i></div><div class="pt">1.5<em>/2</em></div></div>
+    </div>
+    <div class="card warn" style="margin-top:16px">
+      <p><strong>一句話總評：</strong>兩段都切題，第一段把兩張圖的人物動作寫得清楚，第二段也有看法＋經驗；但<strong>經驗只有一句 We tried fun experience together</strong>，讀者不知道你到底做了什麼，結尾兩句又在重複「很好、很好玩」，內容分卡在 3。文法錯誤多半是小錯：漏冠詞（In second picture、science museum）、單複數（Museum help、amusement park let）、拼字（Ferry wheel、get alone）。</p>
+    </div>
+    <div class="card accent">
+      <p style="font-size:14.5px;color:var(--ink-soft)"><strong style="color:var(--ink)">進步的地方（9 → 11）：</strong>① 題目要求全部寫到：看法和經驗都有，這次沒有離題。② <strong>「一句一組主詞＋動詞」這篇幾乎做到了</strong>，沒有再出現 there are … shops put… 那種一句兩個動詞。③ 上一篇錯的 let the product cheaper，這次寫出正確的 <strong>it made learning easier</strong>（make＋受詞＋形容詞）。④ 第一段自己把 visited 改成 visit，描述圖片用現在式，改對了。<br><strong style="color:var(--ink)">還沒改掉的：</strong>In second picture 漏 the，連續兩篇犯同一個錯。</p>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>題目</h2></div>
+    <div class="prompt">
+      <span class="tag">全模 114-E4</span>
+      <p style="margin:0">各高中舉辦校外教學，地點選擇相當多元，不同的地點能帶給學生不同的學習體驗。請針對這個主題寫一篇英文作文，文長至少 120 個單詞。文分兩段：</p>
+      <ol>
+        <li>第一段根據下方圖片，<strong>描述兩種不同校外教學地點的情景</strong>。</li>
+        <li>第二段說明<strong>你對校外教學的看法</strong>及<strong>經驗</strong>。</li>
+      </ol>
+      <img src="題目.png" alt="全模 114-E4 非選擇題：中譯英兩題與英文作文題目，圖片為學生在美術館聽導覽、在遊樂園合照" style="display:block;width:100%;height:auto;margin-top:14px;border:1px solid var(--line);border-radius:3px;background:#fff">
+      <p style="margin:10px 0 0;font-size:14px;color:var(--ink-soft)"><strong style="color:var(--ink)">✓ 這次有照題目寫：</strong>第一段描述兩張圖、第二段寫看法＋經驗，兩項都有。要加強的是「經驗」：題目特別寫出這兩個字，閱卷老師會找你有沒有寫出一個<strong>具體的</strong>經驗。</p>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>原文批改稿</h2></div>
+    <p class="note">滑鼠移到紅字上（手機點一下）就會看到修正；右上角小字是錯誤代碼。</p>
+    <div class="script">
+      <p><span class="para-tag">PARAGRAPH 1 — 描述兩張圖片</span>
+      High schools hold field trips in many places. In the first picture, students visit an art museum. A guide points at a painting and <span class="err" tabindex="0" data-fix="explains it to them">introduce to them</span><span class="code">SV</span><span class="code">WW</span>, while some students take notes and one takes a photo. <span class="err" tabindex="0" data-fix="In the second picture">In second picture</span><span class="code">ART</span>, students go to an amusement park. They stand in front of the rides such as <span class="err" tabindex="0" data-fix="a Ferris wheel and a roller coaster">Ferry wheel and roller coaster</span><span class="code">SP</span><span class="code">ART</span>, and they smile happily when taking a group photo.</p>
+
+      <p><span class="para-tag">PARAGRAPH 2 — 看法＋經驗</span>
+      From my perspective, both places offer different <span class="err" tabindex="0" data-fix="learning experiences">learning experience</span><span class="code">PL</span>. <span class="err" tabindex="0" data-fix="Museums help us learn about culture and art">Museum help us to learn culture and art</span><span class="code">PL</span><span class="code">PREP</span>, while <span class="err" tabindex="0" data-fix="amusement parks let us relax and get along with our classmates">amusement park let us relax and get alone with classmates</span><span class="code">PL</span><span class="code">SP</span>. Last year, my class went <span class="err" tabindex="0" data-fix="on a field trip to a science museum">to a field trip to science museum</span><span class="code">PREP</span><span class="code">ART</span>. <span class="err" tabindex="0" data-fix="We did some hands-on experiments together（要寫出做了什麼）">We tried fun experience together</span><span class="code">WW</span><span class="code">CONT</span>, and it made learning easier than reading textbooks. Overall, <span class="err" tabindex="0" data-fix="field trips are a great chance for us to learn outside the classroom">learning field trip is a great chance for us</span><span class="code">WW</span>. <span class="err" tabindex="0" data-fix="Field trips are not only fun but also help us build good memories.">Field trip can not only have fun but also can build a good memory.</span><span class="code">CH</span><span class="code">PL</span></p>
+    </div>
+  </section>
+
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>詳細錯誤訂正</h2></div>
+    <p class="note-hide card gold" style="font-size:14px">答案目前蓋住中。先對照每一條的錯誤代碼自己改寫，再按上方按鈕掀開。</p>
+
+    <p class="para-h">PARAGRAPH 1</p>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">01</span><span class="orig">A guide points at a painting and introduce to them</span><span class="chips"><span class="chip">SV</span><span class="chip">WW</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">A guide points at a painting and explains it to them</span>
+      <p class="why">① 主詞 a guide 是單數，前面 points 有加 s，後面的動詞也要加：introduces。and 連接的兩個動詞，形式要一樣。② introduce 後面一定要接「介紹什麼」：introduce <u>the painting</u> to them，不能直接 introduce to them。③ 「解說一幅畫」用 explain 最自然：explain it to them。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">02</span><span class="orig">In second picture</span><span class="chips"><span class="chip">ART</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">In the second picture</span>
+      <p class="why"><strong>連續兩篇同一個錯。</strong>序數（first、second、third）前面一定要加 the。你前一句 In the first picture 寫對了，第二句照抄同樣的格式就好。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">03</span><span class="orig">the rides such as Ferry wheel and roller coaster</span><span class="chips"><span class="chip">SP</span><span class="chip">ART</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">the rides, such as a Ferris wheel and a roller coaster</span>
+      <p class="why">摩天輪是 <strong>Ferris wheel</strong>（發明人姓 Ferris），ferry 是渡輪。wheel 和 coaster 都是可數名詞的單數，前面要加 a。</p></div></div>
+
+    <p class="para-h">PARAGRAPH 2</p>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">04</span><span class="orig">both places offer different learning experience</span><span class="chips"><span class="chip">PL</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">both places offer different learning experiences</span>
+      <p class="why">「經驗」當「一次次的經歷」是可數名詞。兩個地點、不同的經驗，所以用複數 experiences。different 後面幾乎都接複數名詞。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">05</span><span class="orig">Museum help us to learn culture and art</span><span class="chips"><span class="chip">PL</span><span class="chip">PREP</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">Museums help us learn about culture and art</span>
+      <p class="why">① 泛指「博物館這種地方」用複數 museums，動詞 help 才對得上。原句 museum 單數又沒有冠詞，動詞也沒加 s，兩邊都不對。② 「認識、了解」某個主題用 learn about。③ help us to learn 沒錯，但 help us learn 更簡潔。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">06</span><span class="orig">amusement park let us relax and get alone with classmates</span><span class="chips"><span class="chip">PL</span><span class="chip">SP</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">amusement parks let us relax and get along with our classmates</span>
+      <p class="why">① 跟上一條一樣，泛指用複數 amusement parks。② <strong>get along with</strong>（相處融洽）的 along 拼成 alone（獨自），意思完全相反，閱卷老師一定會扣。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">07</span><span class="orig">my class went to a field trip to science museum</span><span class="chips"><span class="chip">PREP</span><span class="chip">ART</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">my class went on a field trip to a science museum</span>
+      <p class="why">固定搭配是 <strong>go on a field trip</strong>（go on a trip 也一樣），不是 go to a field trip。to 留給目的地：to a science museum，museum 前面要加 a。</p></div></div>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">08</span><span class="orig">We tried fun experience together</span><span class="chips"><span class="chip">WW</span><span class="chip">CONT</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">We did some hands-on experiments, such as building a simple circuit to light a bulb.</span>
+      <p class="why"><strong>這句是內容分卡住的地方。</strong>① 在科學館做的是 experiment（實驗），不是 experience（經驗），兩個字長得很像要分清楚。② 更重要的是太籠統：「做了好玩的事」，讀者看不到畫面。題目要「經驗」，就要寫出<strong>你做了什麼</strong>，至少一個具體例子（such as…）。</p></div></div>
+
+    <div class="fix"><div class="fix-top"><span class="fix-no">09</span><span class="orig">Overall, learning field trip is a great chance for us</span><span class="chips"><span class="chip">WW</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">Overall, field trips are a great chance for us to learn outside the classroom</span>
+      <p class="why">英文沒有 learning field trip 這個說法，field trip 本身就是「校外教學」。想強調「學習」，放到後面：a chance <u>to learn</u> outside the classroom（a chance to V 是好用的句型）。</p></div></div>
+
+    <div class="fix big"><div class="fix-top"><span class="fix-no">10</span><span class="orig">Field trip can not only have fun but also can build a good memory.</span><span class="chips"><span class="chip">CH</span><span class="chip">PL</span></span></div>
+      <div class="answer"><span class="arrow">➡️</span><span class="newtext">Field trips are not only fun but also help us build good memories.</span>
+      <p class="why">① <strong>主詞不對：</strong>field trip 不會「玩得開心」，人才會。改成「校外教學<u>是</u>好玩的」：field trips are fun。② not only A but also B，A 和 B 要對稱，can 不能前後各放一次。③ cannot 要連寫，而且這句意思不是「不能」，原句 can not only 很容易被誤讀。④ 泛指用複數 field trips、memories。</p></div></div>
+  </section>
+
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>中譯英批改（全模 114-E4，8 分）</h2></div>
+
+    <div class="card">
+      <p class="trans-q" style="font-family:var(--mono);font-size:12px;color:var(--red);letter-spacing:.1em;margin:0 0 6px">Q1 ｜ 預估 3 / 4</p>
+      <p style="margin:0 0 8px;font-size:14.5px;color:var(--ink-soft)">臺灣學生在各領域表現優異，屢次在國際競賽中獲得獎項。</p>
+      <p style="margin:0"><span class="orig" style="text-decoration:none">Taiwanese students perform well in many fields and win prizes in international competition again and again.</span></p>
+      <div class="answer" style="margin:12px -20px -18px;padding-left:20px">
+        <p style="margin:0"><span class="arrow">➡️</span><span class="newtext">Taiwanese students excel in various fields and have repeatedly won awards in international competitions.</span></p>
+        <p class="why"><b>PL</b>　「國際競賽」不只一場：international competition<u>s</u>。</p>
+        <p class="why"><b>T</b>　「屢次獲獎」是從過去到現在累積的結果，用現在完成式 have won 最準確。win 不算錯，但會被扣一點。</p>
+        <p class="why"><b>小提醒</b>　句子主幹完整，perform well、again and again 意思都對。想拿滿分可以升級：表現優異＝excel in，屢次＝repeatedly。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <p class="trans-q" style="font-family:var(--mono);font-size:12px;color:var(--red);letter-spacing:.1em;margin:0 0 6px">Q2 ｜ 預估 2 / 4</p>
+      <p style="margin:0 0 8px;font-size:14.5px;color:var(--ink-soft)">他們的成就反映出年輕一代正在積極提升自己的競爭優勢。</p>
+      <p style="margin:0"><span class="orig" style="text-decoration:none">Their accomplishment show that the younger generation is trying to improve their competitive skills.</span></p>
+      <div class="answer" style="margin:12px -20px -18px;padding-left:20px">
+        <p style="margin:0"><span class="arrow">➡️</span><span class="newtext">Their achievements reflect that the younger generation is actively enhancing its competitive edge.</span></p>
+        <p class="why"><b>PL / SV</b>　accomplishment show：主詞單數、動詞沒加 s，對不起來。成就不只一項，改成 accomplishments show。</p>
+        <p class="why"><b>MISS</b>　漏譯「積極」：actively。is trying to 是「試著」，跟「積極」意思不同。</p>
+        <p class="why"><b>WW</b>　「競爭優勢」＝ competitive edge 或 competitive advantage。competitive skills 是「競爭技巧」，意思偏掉。「反映出」用 reflect 比 show 更貼題。</p>
+        <p class="why"><b>REF</b>　the younger generation 是單數（前面也用了 is），後面的代名詞要用 its，不是 their。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>高分優化建議</h2></div>
+
+    <h3>切題度：「經驗」要寫成一個畫面</h3>
+    <div class="card warn">
+      <ul class="tips">
+        <li>題目第二段有兩個關鍵字：<strong>看法</strong>和<strong>經驗</strong>。你的看法寫得不錯（美術館學文化、遊樂園培養感情），但經驗只有一句「做了好玩的事」，等於沒寫。</li>
+        <li>經驗段至少三句：<strong>去哪裡 → 做了什麼（一個具體例子）→ 學到什麼</strong>。例如：在科學館組電路點亮燈泡 → 才真正懂了課本上的串聯並聯。</li>
+        <li>加一個小細節會很加分：連平常物理課會睡著的同學都一直舉手發問。這種句子讓閱卷老師「看到」你的經驗。</li>
+      </ul>
+    </div>
+
+    <h3>組織邏輯：看法和經驗要接起來，結尾不要重複</h3>
+    <div class="card accent">
+      <ul class="tips">
+        <li>你開頭說「兩個地方都有不同的學習體驗」，但經驗寫的是科學館，跟美術館、遊樂園都沒關係。可以加一句把經驗接回看法：That trip showed me that learning does not have to happen at a desk.</li>
+        <li>結尾 Overall… 和 Field trip can not only… 兩句都在說「校外教學很好」。合併成一句就好，把省下的字數拿去寫經驗。</li>
+        <li>第一段描述圖片可以改用現在進行式（a guide is pointing、students are taking notes），更像在「看著圖說」。現在簡單式也不算錯。</li>
+      </ul>
+    </div>
+
+    <h3>把籠統換成具體</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>原本寫法</th><th>進階替換</th></tr></thead>
+        <tbody>
+          <tr><td class="from">High schools hold field trips in many places</td><td class="to">High schools take students on field trips to a wide range of places</td></tr>
+          <tr><td class="from">introduce to them</td><td class="to">explains the painting to them</td></tr>
+          <tr><td class="from">get alone with classmates</td><td class="to">bond with our classmates（培養感情）</td></tr>
+          <tr><td class="from">We tried fun experience</td><td class="to">We did hands-on experiments（動手做的實驗）</td></tr>
+          <tr><td class="from">easier than reading textbooks</td><td class="to">far more vivid than reading textbooks（比讀課本生動得多）</td></tr>
+          <tr><td class="from">a great chance for us</td><td class="to">a valuable opportunity to learn beyond the classroom</td></tr>
+          <tr><td class="from">build a good memory</td><td class="to">create memories that last a lifetime</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>滿分示範改寫</h2></div>
+    <p class="note">內容都是他原本的：導覽員解說、做筆記、拍照、摩天輪和雲霄飛車前合照、美術館學文化藝術、遊樂園放鬆和同學相處、去年去科學館、比讀課本容易、好玩又留下回憶。綠底是讓「經驗」變具體的改動。</p>
+    <div class="model">
+      <p>High schools take students on field trips to a wide range of places. In the first picture, a group of students is visiting an art museum. A guide is pointing at a painting and explaining it to them, while some students are taking notes and one girl is taking a selfie. In the second picture, another group of students is at an amusement park. Standing in front of rides such as a Ferris wheel and a roller coaster, they are smiling happily as they take a group photo.</p>
+      <p>In my opinion, both places offer valuable but different learning experiences. Museums help us learn about culture and art, while amusement parks let us relax and get along better with our classmates. Last year, my class went on a field trip to a science museum. <span class="good">There, we did hands-on experiments, such as building a simple circuit to light a bulb, and finally understood what our physics textbook had been trying to explain.</span> <span class="good">Even the classmates who usually fell asleep in physics class kept raising their hands to ask questions.</span> That trip showed me that learning does not have to happen at a desk. Field trips are not only fun but also help us create memories that last a lifetime.</p>
+      <p class="wordcount">約 200 words ｜ 第一段現在進行式描述圖片 ｜ 第二段：看法 → 具體經驗（例子＋細節）→ 一句收尾</p>
+    </div>
+  </section>
+
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>下一篇的目標</h2></div>
+    <div class="card gold">
+      <p style="font-size:17px"><strong>寫「經驗」時，至少三句：去哪裡 → 做了什麼（一定要有 such as 一個例子）→ 學到什麼。</strong></p>
+      <p style="margin-top:8px;color:var(--ink-soft);font-size:15px">這篇文法其實進步很多，分數卡在內容不夠具體。只要經驗寫出一個畫面，內容分就能從 3 拉到 4，總分上 13。</p>
+    </div>
+    <div class="card warn">
+      <ul class="tips">
+        <li><strong>寫完檢查 the：</strong>In <u>the</u> second picture、<u>a</u> science museum、<u>a</u> Ferris wheel。可數名詞單數，前面一定要有 a／the。</li>
+        <li><strong>泛指用複數：</strong>Museums help us…、Amusement parks let us…、Field trips are…。</li>
+        <li><strong>三個要背的搭配：</strong>go on a field trip、get along with、learn about。</li>
+        <li><strong>翻譯單字：</strong>excel in（表現優異）、repeatedly（屢次）、reflect（反映）、actively（積極）、competitive edge（競爭優勢）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>學測英文作文批改講義 ｜ 依大考中心分項評分指標（內容・組織・文法句構・字彙拼字・體例）</footer>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('toggle');
+  btn.addEventListener('click',function(){
+    var on=document.body.classList.toggle('hide-answers');
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'顯示修正答案':'蓋住修正答案';
+  });
+})();
+</script>
+
+</body>
+</html>
